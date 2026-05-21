@@ -3,12 +3,12 @@
    ========================================================================= */
 
 .upgrade-theme-scope {
-    /* Variáveis exclusivas do Upgrade */
-    --bg-upgrade: #080808;
-    --text-upgrade: #e0e0e0;
-    --brand-upgrade: #00b368; /* Verde mais suave e corporativo */
-    --border-upgrade: rgba(0, 179, 104, 0.3);
-    --glass-bg: rgba(20, 20, 25, 0.4);
+    /* Variáveis adaptadas ao Workspace Digital & Estúdio Premium */
+    --bg-upgrade: var(--bg-deep);
+    --text-upgrade: var(--text-main);
+    --brand-upgrade: var(--primary); 
+    --border-upgrade: var(--border-soft);
+    --glass-bg: var(--bg-surface);
 
     background-color: var(--bg-upgrade);
     color: var(--text-upgrade);
@@ -16,16 +16,19 @@
     margin: 0;
     padding: 0;
     min-height: 100vh;
+    transition: background-color 0.5s ease, color 0.3s ease;
 }
 
 .upgrade-theme-scope .upgrade-header {
-    background-color: rgba(0,0,0,0.8);
+    background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border-upgrade);
     padding: 20px 5%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: var(--shadow-premium);
 }
 
 .upgrade-theme-scope .upgrade-header h1 {
