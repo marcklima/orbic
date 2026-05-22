@@ -56,6 +56,7 @@ const getSupabaseAuth = (req) => createClient(supabaseUrl, supabaseKey, {
 });
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(session({
     secret: 'orbic-secret-key',
     resave: false,
