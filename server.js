@@ -72,7 +72,7 @@ app.use((req, res, next) => {
 // Middleware de Proteção
 const requireAuth = (req, res, next) => {
     if (!req.session.user) {
-        return res.redirect('/auth/login/google');
+        return res.redirect('/login');
     }
     next();
 };
@@ -192,6 +192,222 @@ app.get('/auth/logout', (req, res) => {
     req.session.destroy();
     res.redirect('/');
 });
+
+// ==========================================
+// ROTAS DE AUTENTICAÇÃO CUSTOMIZADA (E-MAIL/SENHA)
+// ==========================================
+
+app.get('/login', (req, res) => {
+    if (req.session.user) {
+        return res.redirect('/suporte');
+    }
+    res.render('login', { query: req.query });
+});
+
+app.get('/register', (req, res) => {
+    if (req.session.user) {
+        return res.redirect('/suporte');
+    }
+    res.render('register');
+});
+
+app.post('/api/auth/register', async (req, res) => {
+    try {
+        const { nome_completo, email, password } = req.body;
+        
+        if (!email || !password || !nome_completo) {
+            return res.status(400).json({ error: "Todos os campos são obrigatórios." });
+        }
+        
+        if (password.length < 6) {
+            return res.status(400).json({ error: "A senha deve conter no mínimo 6 caracteres." });
+        }
+
+        // Tenta criar o usuário no Supabase Auth usando o Admin SDK para confirmar automaticamente
+        const { data, error } = await supabaseAdmin.auth.admin.createUser({
+            email: email,
+            password: password,
+            email_confirm: true,
+            user_metadata: {
+                full_name: nome_completo
+            }
+        });
+
+        if (error) {
+            console.error("Erro ao registrar no Supabase Auth:", error.message);
+            return res.status(400).json({ error: "Erro ao criar conta: " + error.message });
+        }
+
+        if (data && data.user) {
+            const user = data.user;
+            
+            // Determina a permissão padrão com base no e-mail
+            let role = 'cliente';
+            let empresa = 'Cliente';
+            
+            if (email === 'suporte.vidanca@gmail.com' || email === 'palavraevidaonline@gmail.com' || email === 'admin@orbic.com.br') {
+                role = 'admin'; empresa = 'Zents';
+            } else if (email.includes('@zents') || email === 'dev@orbic.com') {
+                role = 'zents'; empresa = 'Zents';
+            } else if (email.includes('admin') || email === 'marcklima@orbic.com' || email === 'bainautec@gmail.com') {
+                role = 'admin';
+            }
+
+            // O Super Admin nunca perde a coroa
+            if (email === 'palavraevidaonline@gmail.com') {
+                role = 'admin';
+            }
+            // Força o Dev Zents a ter a permissão exata
+            if (email === 'suporte.vidanca@gmail.com') {
+                role = 'suporte_l1';
+                empresa = 'Zents';
+            }
+
+            // Salva/upserta o perfil do usuário no banco usando o Admin para contornar RLS
+            const { error: syncError } = await supabaseAdmin.from('perfis_usuarios').upsert({
+                id: user.id,
+                email: email,
+                nome_completo: nome_completo,
+                nivel_acesso: role,
+                ultima_atividade: new Date()
+            }, { onConflict: 'id' });
+
+            if (syncError) {
+                console.error("Erro ao sincronizar perfil no registro:", syncError.message);
+            }
+
+            // Realiza login automático
+            req.session.user = {
+                id: user.id,
+                email: email,
+                nome: nome_completo,
+                picture: "",
+                empresa: empresa,
+                role: role
+            };
+
+            req.session.save((err) => {
+                if (err) {
+                    console.error("Erro ao salvar sessão:", err);
+                    return res.status(500).json({ error: "Erro ao iniciar sessão automática." });
+                }
+                res.json({ success: true, redirectUrl: '/suporte' });
+            });
+        } else {
+            res.status(400).json({ error: "Não foi possível criar o usuário no Supabase." });
+        }
+    } catch (e) {
+        console.error("Erro na rota de registro:", e);
+        res.status(500).json({ error: "Erro interno no servidor." });
+    }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        
+        if (!email || !password) {
+            return res.status(400).json({ error: "E-mail e senha são obrigatórios." });
+        }
+
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) {
+            console.error("Erro no signInWithPassword:", error.message);
+            // Mensagem amigável em português
+            let msg = "E-mail ou senha inválidos.";
+            if (error.message.includes("Email not confirmed")) {
+                msg = "Por favor, confirme seu e-mail antes de acessar.";
+            } else if (error.message.includes("Invalid login credentials")) {
+                msg = "Credenciais incorretas. Verifique seu e-mail e senha.";
+            }
+            return res.status(400).json({ error: msg });
+        }
+
+        if (data && data.user) {
+            const user = data.user;
+            
+            // Busca o perfil no banco de dados
+            const { data: userDb, error: dbError } = await supabaseAdmin
+                .from('perfis_usuarios')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+
+            let role = 'cliente';
+            let empresa = 'Cliente';
+
+            if (userDb) {
+                role = userDb.nivel_acesso || 'cliente';
+                empresa = email.includes('@zents') || role === 'admin' || role === 'zents' ? 'Zents' : 'Cliente';
+            } else {
+                // Fallback de permissão por e-mail
+                if (email === 'suporte.vidanca@gmail.com' || email === 'palavraevidaonline@gmail.com' || email === 'admin@orbic.com.br') {
+                    role = 'admin'; empresa = 'Zents';
+                } else if (email.includes('@zents') || email === 'dev@orbic.com') {
+                    role = 'zents'; empresa = 'Zents';
+                } else if (email.includes('admin') || email === 'marcklima@orbic.com' || email === 'bainautec@gmail.com') {
+                    role = 'admin';
+                }
+
+                // Cria o perfil faltante
+                await supabaseAdmin.from('perfis_usuarios').upsert({
+                    id: user.id,
+                    email: email,
+                    nome_completo: user.user_metadata.full_name || email.split('@')[0],
+                    nivel_acesso: role,
+                    ultima_atividade: new Date()
+                }, { onConflict: 'id' });
+            }
+
+            // O Super Admin nunca perde a coroa
+            if (email === 'palavraevidaonline@gmail.com') {
+                role = 'admin';
+            }
+            // Força o Dev Zents a ter a permissão exata
+            if (email === 'suporte.vidanca@gmail.com') {
+                role = 'suporte_l1';
+                empresa = 'Zents';
+            }
+
+            if (role === 'bloqueado') {
+                return res.status(403).json({ error: "Seu acesso foi revogado pelo administrador do sistema." });
+            }
+
+            // Atualiza a data de última atividade
+            await supabaseAdmin
+                .from('perfis_usuarios')
+                .update({ ultima_atividade: new Date() })
+                .eq('id', user.id);
+
+            req.session.user = {
+                id: user.id,
+                email: email,
+                nome: user.user_metadata.full_name || userDb?.nome_completo || email.split('@')[0],
+                picture: user.user_metadata.avatar_url || "",
+                empresa: empresa,
+                role: role
+            };
+
+            req.session.save((err) => {
+                if (err) {
+                    console.error("Erro ao salvar sessão:", err);
+                    return res.status(500).json({ error: "Erro interno ao iniciar sessão." });
+                }
+                res.json({ success: true, redirectUrl: '/suporte' });
+            });
+        } else {
+            res.status(400).json({ error: "Erro ao carregar dados do usuário." });
+        }
+    } catch (e) {
+        console.error("Erro na rota de login:", e);
+        res.status(500).json({ error: "Erro interno no servidor." });
+    }
+});
+
 
 
 app.get('/', (req, res) => {

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIC | Cadastro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--gradient-header);
+            position: relative;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-panel);
+            padding: 40px;
+            box-shadow: var(--shadow-premium), var(--glow-effect);
+            position: relative;
+            z-index: 10;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .auth-header .logo {
+            display: inline-block;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .auth-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-element);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, #00bfff 100%);
+            border: none;
+            border-radius: var(--radius-element);
+            color: #080c14;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .auth-footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Mensagens de Alerta */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius-element);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            display: none;
+            font-family: 'Inter', sans-serif;
+            border: 1px solid transparent;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(8, 12, 20, 0.3);
+            border-radius: 50%;
+            border-top-color: #080c14;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .theme-switch-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+        
+        .theme-toggle {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: var(--text-main);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="cursor-dot"></div>
+
+    <div class="theme-switch-container">
+        <button id="theme-toggle" class="theme-toggle" title="Alternar Tema (Dia/Noite)">☀️</button>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="/" class="logo">ORBIC</a>
+                <p>Crie sua conta na plataforma</p>
+            </div>
+
+            <!-- Alertas dinâmicos -->
+            <div id="alert-error" class="alert alert-error"></div>
+            <div id="alert-success" class="alert alert-success"></div>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label class="form-label" for="nome_completo">Nome Completo</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="nome_completo" class="form-input" placeholder="Seu nome" required autocomplete="name">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">E-mail</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" class="form-input" placeholder="exemplo@orbic.com.br" required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Senha (mínimo 6 caracteres)</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" class="form-input" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label class="form-label" for="confirm_password">Confirmar Senha</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="confirm_password" class="form-input" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <span class="spinner" id="btn-spinner"></span>
+                    <span id="btn-text">Criar Conta</span>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Já tem uma conta? <a href="/login">Entrar</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        // Lógica AJAX de Registro
+        const registerForm = document.getElementById('register-form');
+        const alertError = document.getElementById('alert-error');
+        const alertSuccess = document.getElementById('alert-success');
+        const btnSpinner = document.getElementById('btn-spinner');
+        const btnText = document.getElementById('btn-text');
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Oculta alertas anteriores
+            alertError.style.display = 'none';
+            alertSuccess.style.display = 'none';
+            
+            const nome_completo = document.getElementById('nome_completo').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirm_password = document.getElementById('confirm_password').value;
+
+            // Validação de senhas coincidentes
+            if (password !== confirm_password) {
+                alertError.textContent = "As senhas não coincidem.";
+                alertError.style.display = 'block';
+                return;
+            }
+            
+            // Inicia Loader
+            btnSpinner.style.display = 'inline-block';
+            btnText.textContent = 'Registrando...';
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nome_completo, email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    alertSuccess.textContent = "Cadastro concluído! Acessando...";
+                    alertSuccess.style.display = 'block';
+                    setTimeout(() => {
+                        window.location.href = data.redirectUrl || '/suporte';
+                    }, 1000);
+                } else {
+                    throw new Error(data.error || "Erro desconhecido ao registrar conta.");
+                }
+            } catch (err) {
+                console.error("Erro no registro:", err);
+                alertError.textContent = err.message;
+                alertError.style.display = 'block';
+                btnSpinner.style.display = 'none';
+                btnText.textContent = 'Criar Conta';
+            }
+        });
+    </script>
+</body>
+</html>

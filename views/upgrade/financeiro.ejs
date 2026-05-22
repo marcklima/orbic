@@ -12,6 +12,14 @@
         /* ==========================================================================
            CAMADA DE DESIGN SYSTEM E NEURODESIGN (MÓDULO FINANCEIRO)
            ========================================================================== */
+        
+        /* Barra de Navegação Sticky - Garante alinhamento em todas as resoluções */
+        body.upgrade-theme-scope nav {
+            position: sticky !important;
+            top: 0;
+            z-index: 1000;
+        }
+
         .financeiro-wrapper {
             /* TEMA NOITE (Padrão Escuro - Cyber Estúdio) */
             --bg-main: #080c14;
@@ -39,7 +47,7 @@
             background-color: var(--bg-main);
             color: var(--text-primary);
             min-height: 100vh;
-            padding-top: 80px; /* Evita sobreposição com navbar fixa */
+            padding-top: 0; /* ZERADO: Navbar agora é sticky e ocupa seu próprio fluxo */
             font-family: "Inter", "Google Sans", "Segoe UI", sans-serif;
             -webkit-font-smoothing: antialiased;
             transition: background-color 0.5s ease, color 0.3s ease;
@@ -171,7 +179,7 @@
            -------------------------------------------------------------------------- */
         .metrics-summary {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
             margin-bottom: 30px;
         }
@@ -208,10 +216,12 @@
             width: 100%;
             border-radius: 12px;
             border: 1px solid var(--border-subtle);
+            -webkit-overflow-scrolling: touch;
         }
 
         .transaction-table {
             width: 100%;
+            min-width: 850px; /* Garante espaçamento para manter a legibilidade */
             border-collapse: collapse;
             font-size: 14px;
             text-align: left;
@@ -604,6 +614,8 @@
         </div>
     </div>
 
+    <!-- Script Global para Tema, Cursor e Animações -->
+    <script src="/js/main.js"></script>
     <script>
         // Preenche automaticamente a data de hoje no formulário para melhor UX
         document.addEventListener('DOMContentLoaded', () => {
