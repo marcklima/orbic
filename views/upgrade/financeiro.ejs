@@ -1,392 +1,334 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ORBIC | Financeiro Zents</title>
+    <title>ORBIC | Controle de Caixa</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/main.css">
     <link rel="stylesheet" href="/css/upgrade.css">
     <style>
-        /* ==========================================================================
-           CAMADA DE DESIGN SYSTEM E NEURODESIGN (MÓDULO FINANCEIRO)
-           ========================================================================== */
-        
-        /* Barra de Navegação Sticky - Garante alinhamento em todas as resoluções */
+        /* Variáveis de Design do Ecossistema Orbic */
+        :root {
+            --primary: #0f766e;        /* Verde Petróleo */
+            --primary-light: #14b8a6;  /* Teal */
+            --primary-bg: #f0fdfa;     /* Fundo Ultra Leve */
+            --bg-main: #f8fafc;        /* Fundo Soft Slate */
+            --text-main: #1e293b;      /* Slate 800 */
+            --text-muted: #64748b;     /* Slate 500 */
+            --border-color: #e2e8f0;   /* Linhas Sarris */
+            --card-bg: #ffffff;
+            
+            /* Status Financeiros */
+            --income: #10b981;
+            --income-bg: #ecfdf5;
+            --expense: #ef4444;
+            --expense-bg: #fef2f2;
+            --balance: #6366f1;
+            --balance-bg: #e0e7ff;
+
+            /* Footer Escuro Customizado */
+            --footer-bg: #0f172a;      /* Slate 900 (Contraste Forte) */
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Topbar sticky para navbar integrada */
         body.upgrade-theme-scope nav {
             position: sticky !important;
             top: 0;
             z-index: 1000;
         }
 
-        .financeiro-wrapper {
-            /* TEMA NOITE (Padrão Escuro - Cyber Estúdio) */
-            --bg-main: #080c14;
-            --bg-card: #111827;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent-blue: #00f2ff; /* Orbic Cyan */
-            --border-subtle: #1e293b;
-            
-            --subtle-green: #062013;
-            --subtle-red: #2e0b0b;
-            --subtle-purple: #1e152e;
-            --subtle-cyan: #08212e;
-            
-            --text-green: #34d399;
-            --text-red: #fb7185;
-            --text-purple: #a78bfa;
-            
-            --input-bg: #1f2937;
-            --btn-submit-bg: #00f2ff;
-            --btn-submit-hover: #ffffff;
-            --btn-submit-text: #080c14;
-            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.2);
-
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            min-height: 100vh;
-            padding-top: 0; /* ZERADO: Navbar agora é sticky e ocupa seu próprio fluxo */
-            font-family: "Inter", "Google Sans", "Segoe UI", sans-serif;
-            -webkit-font-smoothing: antialiased;
-            transition: background-color 0.5s ease, color 0.3s ease;
-            
-            /* Cursor personalizado em modo escuro */
-            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%2300f2ff' fill-opacity='0.3'/%3E%3Ccircle cx='8' cy='8' r='1.5' fill='%2300f2ff'/%3E%3C/svg%3E") 8 8, auto;
+        /* Container Principal Centralizado */
+        .main-container {
+            max-width: 1000px; /* Estreitado para dar o foco centralizado solicitado */
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex: 1; /* Garante que o footer fique embaixo se houver pouca info */
         }
 
-        /* LIGHT MODE (Mapeamento exato do modelo de neurodesign confortável) */
-        [data-theme="light"] .financeiro-wrapper {
-            --bg-main: #f0f4f9;
-            --bg-card: #ffffff;
-            --text-primary: #1f1f1f;
-            --text-secondary: #444746;
-            --accent-blue: #1a73e8; /* Azul Foco */
-            --border-subtle: #e3e3e3;
-            
-            --subtle-green: #e6f4ea;
-            --subtle-red: #fce8e6;
-            --subtle-purple: #f0ebf8;
-            --subtle-cyan: #e2f1f6;
-            
-            --text-green: #137333;
-            --text-red: #c5221f;
-            --text-purple: #681da8;
-            
-            --input-bg: #ffffff;
-            --btn-submit-bg: #041e49;
-            --btn-submit-hover: var(--accent-blue);
-            --btn-submit-text: #ffffff;
-            --shadow-card: 0 4px 15px rgba(0, 0, 0, 0.05);
-            
-            /* Cursor personalizado em modo claro */
-            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%231a73e8' fill-opacity='0.3'/%3E%3Ccircle cx='8' cy='8' r='1.5' fill='%231a73e8'/%3E%3C/svg%3E") 8 8, auto;
-        }
-
-        .financeiro-wrapper a, 
-        .financeiro-wrapper button, 
-        .financeiro-wrapper input, 
-        .financeiro-wrapper select,
-        .financeiro-wrapper .menu-item a {
-            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7' fill='none' stroke='%2300f2ff' stroke-width='1.5'/%3E%3Ccircle cx='10' cy='10' r='2' fill='%2300f2ff'/%3E%3C/svg%3E") 10 10, pointer !important;
-        }
-
-        [data-theme="light"] .financeiro-wrapper a, 
-        [data-theme="light"] .financeiro-wrapper button, 
-        [data-theme="light"] .financeiro-wrapper input, 
-        [data-theme="light"] .financeiro-wrapper select,
-        [data-theme="light"] .financeiro-wrapper .menu-item a {
-            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7' fill='none' stroke='%231a73e8' stroke-width='1.5'/%3E%3Ccircle cx='10' cy='10' r='2' fill='%231a73e8'/%3E%3C/svg%3E") 10 10, pointer !important;
-        }
-
-        /* ==========================================================================
-           ESTRUTURA WORKSPACE TRÊS PAINÉIS ASSIMÉTRICOS (2 COLUNAS PREMIUM)
-           ========================================================================== */
-        .workspace {
-            max-width: 1440px;
-            margin: 0 auto;
-            padding: 30px 24px;
+        /* Seção Centralizada de Valores (KPIs) */
+        .kpi-section {
             display: grid;
-            grid-template-columns: 1fr 360px;
-            gap: 24px;
-            align-items: start;
-        }
-
-        .sidebar-wrapper {
-            display: flex;
-            flex-direction: column;
+            grid-template-columns: repeat(3, 1fr);
             gap: 20px;
-            width: 100%;
-        }
-
-        .panel-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: var(--shadow-card);
-            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.5s ease, border-color 0.3s ease;
-        }
-
-        .panel-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-secondary);
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        /* --------------------------------------------------------------------------
-           PAINEL ESQUERDO: Operações e Atalhos
-           -------------------------------------------------------------------------- */
-        .menu-list {
-            list-style: none;
-        }
-
-        .menu-item {
-            margin-bottom: 6px;
-        }
-
-        .menu-item a, .btn-sidebar-action {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 14px;
-            border-radius: 10px;
-            color: var(--text-primary);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s ease;
-            width: 100%;
-            text-align: left;
-            background: transparent;
-            border: none;
-            font-family: inherit;
-        }
-
-        .menu-item a:hover, .menu-item.active a, .btn-sidebar-action:hover {
-            background-color: var(--subtle-cyan);
-            color: var(--accent-blue);
-            font-weight: 600;
-        }
-
-        [data-theme="light"] .menu-item a:hover, [data-theme="light"] .menu-item.active a, [data-theme="light"] .btn-sidebar-action:hover {
-            background-color: #edf2fa;
-        }
-
-        /* --------------------------------------------------------------------------
-           PAINEL CENTRAL: Visão Geral e Tabela de Lançamentos
-           -------------------------------------------------------------------------- */
-        .metrics-summary {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
             margin-bottom: 30px;
         }
 
-        .metric-box {
-            padding: 20px;
-            border-radius: 14px;
-            border: 1px solid transparent;
-            transition: all 0.3s ease;
+        .kpi-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center; /* Alinhamento centralizado dos valores internos */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .metric-box .label { 
-            font-size: 11px; 
-            font-weight: 600; 
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            opacity: 0.8; 
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px -1px rgba(0, 0, 0, 0.08);
         }
-        
-        .metric-box .value { 
+
+        .kpi-card.income { border-top: 4px solid var(--income); background-color: var(--income-bg); }
+        .kpi-card.expense { border-top: 4px solid var(--expense); background-color: var(--expense-bg); }
+        .kpi-card.balance { border-top: 4px solid var(--balance); background-color: var(--balance-bg); }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 22px; 
-            font-weight: 700; 
-            margin-top: 6px; 
+            font-size: 26px;
+            font-weight: 700;
             word-break: break-all;
         }
+        .kpi-card.income .kpi-value { color: #065f46; }
+        .kpi-card.expense .kpi-value { color: #991b1b; }
+        .kpi-card.balance .kpi-value { color: #3730a3; }
 
-        .box-balance { background-color: var(--subtle-green); border-color: rgba(52, 211, 153, 0.2); color: var(--text-green); }
-        .box-outflow { background-color: var(--subtle-red); border-color: rgba(251, 113, 133, 0.2); color: var(--text-red); }
-        .box-cards { background-color: var(--subtle-purple); border-color: rgba(167, 139, 250, 0.2); color: var(--text-purple); }
-
-        .table-responsive {
-            overflow-x: auto;
-            width: 100%;
+        /* Banner de Link para o Dashboard Técnico */
+        .dashboard-link-banner {
+            background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+            color: #ffffff;
+            padding: 24px;
             border-radius: 12px;
-            border: 1px solid var(--border-subtle);
-            -webkit-overflow-scrolling: touch;
+            text-align: center;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 15px -3px rgba(15, 118, 110, 0.2);
+            transition: transform 0.2s;
         }
 
-        .transaction-table {
-            width: 100%;
-            min-width: 850px; /* Garante espaçamento para manter a legibilidade */
-            border-collapse: collapse;
-            font-size: 14px;
-            text-align: left;
+        .dashboard-link-banner:hover {
+            transform: translateY(-1px);
         }
 
-        .transaction-table th {
-            padding: 14px 16px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            background-color: rgba(0, 0, 0, 0.05);
-            border-bottom: 1px solid var(--border-subtle);
+        .dashboard-link-banner h3 {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 11px;
-            text-transform: uppercase;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 6px;
             letter-spacing: 0.5px;
         }
 
-        [data-theme="dark"] .transaction-table th {
-            background-color: rgba(255, 255, 255, 0.02);
-        }
-
-        .transaction-table td {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-        }
-
-        .transaction-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .transaction-table tr:hover td {
-            background-color: rgba(0, 0, 0, 0.02);
-        }
-
-        [data-theme="dark"] .transaction-table tr:hover td {
-            background-color: rgba(255, 255, 255, 0.01);
-        }
-
-        .type-indicator {
-            font-weight: 700;
-            font-size: 10px;
-            padding: 4px 8px;
-            border-radius: 6px;
-            display: inline-block;
-            letter-spacing: 0.5px;
-        }
-        .type-in { background-color: var(--subtle-green); color: var(--text-green); }
-        .type-out { background-color: var(--subtle-red); color: var(--text-red); }
-
-        /* --------------------------------------------------------------------------
-           PAINEL DIREITO: Lançamento Rápido e Formulários
-           -------------------------------------------------------------------------- */
-        .form-highlight {
-            background-color: var(--subtle-cyan);
-            border-left: 4px solid var(--accent-blue);
-            padding: 14px 16px;
-            border-radius: 0 12px 12px 0;
-            margin-bottom: 20px;
-        }
-
-        .form-group {
+        .dashboard-link-banner p {
+            font-size: 13px;
+            opacity: 0.85;
             margin-bottom: 16px;
         }
 
-        .form-group label {
-            display: block;
+        .btn-dashboard {
+            display: inline-block;
+            background-color: #ffffff;
+            color: var(--primary);
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-dashboard:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Seção de Lançamentos */
+        .card-lancamentos {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-main);
+        }
+
+        .btn-novo-registro {
+            background-color: var(--primary);
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
             font-size: 12px;
             font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn-novo-registro:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
             text-transform: uppercase;
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--border-color);
             letter-spacing: 0.5px;
         }
 
-        .input-control {
-            width: 100%;
-            height: 44px;
-            background-color: var(--input-bg);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 0 16px;
-            font-size: 14px;
-            color: var(--text-primary);
-            outline: none;
-            font-family: inherit;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-main);
         }
 
-        .input-control:focus {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
-            background-color: var(--bg-card);
+        .data-table tr:last-child td {
+            border-bottom: none;
         }
 
-        [data-theme="dark"] .input-control:focus {
-            box-shadow: 0 0 0 3px rgba(0, 242, 255, 0.15);
+        .data-table tr:hover td {
+            background-color: rgba(248, 250, 252, 0.5);
         }
 
-        .btn-submit {
-            width: 100%;
-            height: 44px;
-            background-color: var(--btn-submit-bg);
-            color: var(--btn-submit-text) !important;
-            border: none;
-            border-radius: 22px;
-            font-size: 14px;
+        /* Componentes de Status das Linhas */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
             font-weight: 700;
-            margin-top: 10px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
+        .badge-income { background-color: var(--income-bg); color: #047857; }
+        .badge-expense { background-color: var(--expense-bg); color: #b91c1c; }
 
-        .btn-submit:hover {
-            background-color: var(--btn-submit-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        .socio-tag {
+            background-color: #e2e8f0;
+            color: #334155;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .btn-delete {
             background: transparent;
-            color: var(--text-red);
-            border: 1px solid var(--text-red);
-            padding: 6px 12px;
-            border-radius: 8px;
+            color: #ef4444;
+            border: 1px solid #fca5a5;
+            padding: 5px 10px;
+            border-radius: 4px;
             font-weight: 600;
             font-size: 11px;
+            cursor: pointer;
             transition: all 0.2s;
         }
 
         .btn-delete:hover {
-            background-color: var(--text-red);
+            background-color: #ef4444;
             color: #ffffff !important;
+            border-color: #ef4444;
         }
 
-        /* ==========================================================================
-           RESPONSIVIDADE INTELIGENTE (Grid Asymmetric Flow)
-           ========================================================================== */
-        @media (max-width: 1024px) {
-            .workspace {
-                grid-template-columns: 1fr;
-                gap: 20px;
-                padding: 20px 16px;
-            }
-            .sidebar-wrapper {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-                gap: 20px;
-                width: 100%;
-            }
+        /* Footer Escuro Customizado */
+        footer {
+            background-color: var(--footer-bg);
+            color: #94a3b8;
+            padding: 35px 24px;
+            font-size: 13px;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
         }
 
-        @media (max-width: 600px) {
-            .sidebar-wrapper {
+        .footer-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-left span {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .footer-right a {
+            color: #94a3b8;
+            text-decoration: none;
+            margin-left: 15px;
+            transition: color 0.2s;
+        }
+
+        .footer-right a:hover {
+            color: var(--primary-light);
+        }
+
+        /* Responsividade Avançada (Quebra para coluna única no Mobile) */
+        @media (max-width: 768px) {
+            .kpi-section {
                 grid-template-columns: 1fr;
+                gap: 14px;
             }
-            .metrics-summary {
-                grid-template-columns: 1fr;
+            .main-container {
+                margin: 20px auto;
+                padding: 0 16px;
+            }
+            .footer-container {
+                flex-direction: column;
+                gap: 14px;
+                text-align: center;
+            }
+            .footer-right a {
+                margin: 0 8px;
             }
         }
 
@@ -398,46 +340,32 @@
                 background: #ffffff !important; 
                 color: #000000 !important; 
             }
-            .financeiro-wrapper { 
-                padding-top: 0 !important; 
-                background: #ffffff !important; 
-            }
-            nav, .navigation-panel, .form-panel, .sidebar-wrapper, .btn-delete, #theme-toggle-logged { 
+            nav, .dashboard-link-banner, .btn-novo-registro, .btn-delete, footer, th:last-child, td:last-child { 
                 display: none !important; 
             }
-            .workspace { 
-                grid-template-columns: 1fr !important; 
-                padding: 0 !important; 
+            .main-container { 
+                max-width: 100% !important; 
                 margin: 0 !important; 
+                padding: 0 !important; 
             }
-            .main-panel { 
+            .card-lancamentos { 
                 border: none !important; 
                 box-shadow: none !important; 
                 padding: 0 !important; 
             }
-            .metric-box { 
-                border: 1px solid #cccccc !important; 
-                background: #ffffff !important; 
-                color: #000000 !important; 
+            .kpi-card { 
+                box-shadow: none !important; 
+                border: 1px solid var(--border-color) !important; 
             }
-            .type-indicator { 
-                border: 1px solid #000000 !important; 
-                background: transparent !important; 
-                color: #000000 !important; 
-            }
-            th { 
-                background-color: #f1f3f4 !important; 
-                color: #000000 !important; 
-                border-bottom: 2px solid #cccccc !important; 
-            }
-            td { 
-                border-bottom: 1px solid #eeeeee !important; 
-                color: #000000 !important; 
+            .badge {
+                border: 1px solid #000000 !important;
+                background: transparent !important;
+                color: #000000 !important;
             }
         }
     </style>
 </head>
-<body class="upgrade-theme-scope tech-bg">
+<body class="upgrade-theme-scope">
 
     <%- include('../partials/navbar') %>
 
@@ -453,180 +381,104 @@
         let saldo = totalEntradas - totalSaidas;
     %>
 
-    <div class="financeiro-wrapper">
-        <div class="workspace">
-            
-            <!-- COLUNA DA ESQUERDA: Painel Principal (Métricas e Tabela) -->
-            <main class="panel-card main-panel">
-                <div class="panel-title">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
-                    Visão Geral do Período
-                </div>
-                
-                <div class="metrics-summary">
-                    <div class="metric-box box-balance">
-                        <div class="label">Total Entradas</div>
-                        <div class="value">R$ <%= totalEntradas.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
-                    </div>
-                    <div class="metric-box box-outflow">
-                        <div class="label">Total Saídas</div>
-                        <div class="value">R$ <%= totalSaidas.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
-                    </div>
-                    <div class="metric-box box-cards" style="<%= saldo < 0 ? 'background-color: var(--subtle-red); border-color: rgba(239, 68, 68, 0.2); color: var(--text-red);' : '' %>">
-                        <div class="label">Saldo Atual</div>
-                        <div class="value">R$ <%= saldo.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
-                    </div>
-                </div>
+    <div class="main-container">
 
-                <div class="panel-title" style="margin-top: 10px; margin-bottom: 12px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9M3 20v-8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v8M11 20v-4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v8M19 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                    Histórico de Lançamentos
-                </div>
-                
-                <div class="table-responsive">
-                    <table class="transaction-table">
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Categoria</th>
-                                <th>Descrição</th>
-                                <th>Sócio (Lançador)</th>
-                                <th style="text-align: right;">Valor</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% if (transacoes.length === 0) { %>
-                                <tr>
-                                    <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 30px;">Nenhuma transação registrada.</td>
-                                </tr>
-                            <% } %>
-                            <% transacoes.forEach(t => { %>
-                                <tr>
-                                    <td><%= new Date(t.data_evento).toLocaleDateString('pt-BR', {timeZone: 'UTC'}) %></td>
-                                    <td>
-                                        <span class="type-indicator <%= t.tipo === 'entrada' ? 'type-in' : 'type-out' %>">
-                                            <%= t.tipo.toUpperCase() %>
-                                        </span>
-                                    </td>
-                                    <td><%= t.categoria %></td>
-                                    <td><%= t.descricao %></td>
-                                    <td style="color: var(--text-secondary); font-size: 0.9rem;">
-                                        <%= t.perfis_usuarios ? t.perfis_usuarios.nome_completo : 'Desconhecido' %>
-                                    </td>
-                                    <td style="text-align: right; font-weight: 700;" class="<%= t.tipo === 'entrada' ? 'type-in' : 'type-out' %>">
-                                        <%= t.tipo === 'saida' ? '- ' : '' %>R$ <%= Number(t.valor).toLocaleString('pt-BR', {minimumFractionDigits: 2}) %>
-                                    </td>
-                                    <td>
-                                        <% if (t.usuario_id === user.id || user.role === 'admin') { %>
-                                            <form action="/api/financeiro/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');">
-                                                <button type="submit" class="btn-delete">Excluir</button>
-                                            </form>
-                                        <% } else { %>
-                                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Visualização</span>
-                                        <% } %>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
-                </div>
-            </main>
-
-            <!-- COLUNA DA DIREITA: Sidebar Unificada (Lançamento Rápido e Operações) -->
-            <div class="sidebar-wrapper">
-                <!-- Entrada de Fluxo Rápida -->
-                <section class="panel-card form-panel">
-                    <div class="panel-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        Novo Lançamento Rápido
-                    </div>
-                    
-                    <div class="form-highlight">
-                        <span style="font-size: 13px; font-weight: 600; color: var(--text-green);">Insira movimentações de caixa, aportes e despesas direto no fluxo ativo.</span>
-                    </div>
-
-                    <form action="/api/financeiro" method="POST">
-                        <div class="form-group">
-                            <label for="tipo">Tipo de Fluxo</label>
-                            <select id="tipo" name="tipo" class="input-control" required>
-                                <option value="entrada">Entrada (Receita)</option>
-                                <option value="saida">Saída (Despesa / Sangria)</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="categoria">Categoria</label>
-                            <select id="categoria" name="categoria" class="input-control" required>
-                                <option value="Vendas">Vendas / Receita</option>
-                                <option value="Despesas Mensais">Despesas Mensais</option>
-                                <option value="Semanais">Despesas Semanais</option>
-                                <option value="Esporádicas">Esporádicas</option>
-                                <option value="Desenvolvimento">Desenvolvimento</option>
-                                <option value="Serviços Terceiros">Serviços de Terceiros</option>
-                                <option value="Outros">Outros</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="data_evento">Data de Competência</label>
-                            <input type="date" id="data_evento" name="data_evento" class="input-control" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="valor">Valor (R$)</label>
-                            <input type="text" id="valor" name="valor" class="input-control" placeholder="1500,00" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="descricao">Descrição / Justificativa</label>
-                            <input type="text" id="descricao" name="descricao" class="input-control" placeholder="Ex: Pagamento fornecedor X" required>
-                        </div>
-
-                        <button type="submit" class="btn-submit">+ Confirmar Lançamento</button>
-                    </form>
-                </section>
-
-                <!-- Operações e Atalhos -->
-                <nav class="panel-card navigation-panel">
-                    <div class="panel-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        Operações
-                    </div>
-                    <ul class="menu-list">
-                        <li class="menu-item active">
-                            <a href="#">
-                                <span>📊</span> Fluxo de Caixa
-                            </a>
-                        </li>
-                        <li class="menu-item">
-                            <button class="btn-sidebar-action" onclick="window.print()">
-                                <span>🖨️</span> Imprimir / PDF
-                            </button>
-                        </li>
-                        <li class="menu-item" style="margin-top: 30px;">
-                            <a href="/" style="color: var(--text-red);">
-                                <span>⬅️</span> Ir para Início
-                            </a>
-                        </li>
-                    </ul>
-                </nav>
+        <section class="kpi-section">
+            <div class="kpi-card income">
+                <div class="kpi-label">Entradas (Mês Atual)</div>
+                <div class="kpi-value">R$ <%= totalEntradas.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
             </div>
+            <div class="kpi-card expense">
+                <div class="kpi-label">Saídas (Mês Atual)</div>
+                <div class="kpi-value">R$ <%= totalSaidas.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
+            </div>
+            <div class="kpi-card balance" style="<%= saldo < 0 ? 'border-top-color: var(--expense); background-color: var(--expense-bg);' : '' %>">
+                <div class="kpi-label">Saldo Atual em Caixa</div>
+                <div class="kpi-value" style="<%= saldo < 0 ? 'color: #991b1b;' : '' %>">R$ <%= saldo.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
+            </div>
+        </section>
+
+        <div class="dashboard-link-banner">
+            <h3>Análise e Projeções de Fluxo de Caixa</h3>
+            <p>Monitore gráficos interativos de queima de caixa (burn rate), histórico consolidado e filtros refinados por sócio.</p>
+            <a href="#" class="btn-dashboard" onclick="window.print(); return false;">Imprimir Relatório Consolidado</a>
         </div>
+
+        <section class="card-lancamentos">
+            <div class="card-header-area">
+                <div class="card-title">Últimas Movimentações Registradas</div>
+                <a href="/financeiro/novo" class="btn-novo-registro">+ Novo Lançamento</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Data Competência</th>
+                            <th>Tipo</th>
+                            <th>Categoria</th>
+                            <th>Descrição / Justificativa</th>
+                            <th>Sócio Responsável</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (transacoes.length === 0) { %>
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">Nenhuma transação registrada.</td>
+                            </tr>
+                        <% } %>
+                        <% transacoes.forEach(t => { %>
+                            <tr>
+                                <td><%= new Date(t.data_evento).toLocaleDateString('pt-BR', {timeZone: 'UTC'}) %></td>
+                                <td>
+                                    <span class="badge <%= t.tipo === 'entrada' ? 'badge-income' : 'badge-expense' %>">
+                                        <%= t.tipo === 'entrada' ? 'Entrada' : 'Saída' %>
+                                    </span>
+                                </td>
+                                <td><%= t.categoria %></td>
+                                <td><%= t.descricao %></td>
+                                <td>
+                                    <span class="socio-tag">
+                                        <%= t.perfis_usuarios ? t.perfis_usuarios.nome_completo : 'Desconhecido' %>
+                                    </span>
+                                </td>
+                                <td style="font-weight: 600; color: <%= t.tipo === 'entrada' ? '#047857' : '#b91c1c' %>;">
+                                    <%= t.tipo === 'saida' ? '- ' : '' %>R$ <%= Number(t.valor).toLocaleString('pt-BR', {minimumFractionDigits: 2}) %>
+                                </td>
+                                <td>
+                                    <% if (t.usuario_id === user.id || user.role === 'admin') { %>
+                                        <form action="/api/financeiro/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');" style="display: inline;">
+                                            <button type="submit" class="btn-delete">Excluir</button>
+                                        </form>
+                                    <% } else { %>
+                                        <span style="font-size: 0.8rem; color: var(--text-muted);">Visualização</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
     </div>
 
-    <!-- Script Global para Tema, Cursor e Animações -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-left">
+                <span>ORBIC</span> &copy; 2026. Sistema de Controle Financeiro de Alta Performance.
+            </div>
+            <div class="footer-right">
+                <a href="#">Termos de Uso</a>
+                <a href="#">Políticas de Auditoria</a>
+                <a href="#">Suporte Operacional</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script Global para Animações e Auxiliares -->
     <script src="/js/main.js"></script>
-    <script>
-        // Preenche automaticamente a data de hoje no formulário para melhor UX
-        document.addEventListener('DOMContentLoaded', () => {
-            const dateInput = document.getElementById('data_evento');
-            if (dateInput) {
-                const today = new Date().toISOString().split('T')[0];
-                dateInput.value = today;
-            }
-        });
-    </script>
 </body>
 </html>

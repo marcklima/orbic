@@ -846,6 +846,10 @@ app.get('/financeiro', requireZents, async (req, res) => {
     });
 });
 
+app.get('/financeiro/novo', requireZents, (req, res) => {
+    res.render('upgrade/financeiro_novo');
+});
+
 app.post('/api/financeiro', requireZents, async (req, res) => {
     try {
         const { tipo, categoria, valor, descricao, data_evento } = req.body;
