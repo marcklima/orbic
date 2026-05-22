@@ -15,32 +15,73 @@
     <style>
         /* Variáveis do Ecossistema Orbic */
         :root {
+            /* Tema Escuro Cyber Neon (Default) */
+            --primary: #00f2ff;        /* Cyber Ciano Neon Orbic */
+            --primary-light: #38bdf8;  /* Sky Blue */
+            --primary-bg: rgba(0, 242, 255, 0.08); /* Fundo ultra leve */
+            --bg-main: #080c14;        /* Deep Space Frio */
+            --text-main: #f8fafc;      /* Slate 50 */
+            --text-muted: #94a3b8;     /* Slate 400 */
+            --border-color: #1e293b;   /* Slate 800 */
+            --card-bg: #111827;        /* Surface */
+            --input-bg: #1f2937;       /* Input bg */
+            
+            /* Status Financeiros */
+            --income: #10b981;
+            --income-bg: rgba(16, 185, 129, 0.15);
+            --income-text: #34d399;
+            
+            --expense: #ef4444;
+            --expense-bg: rgba(239, 68, 68, 0.15);
+            --expense-text: #f87171;
+            
+            --balance: #6366f1;
+            --balance-bg: rgba(99, 102, 241, 0.15);
+            --balance-text: #818cf8;
+            
+            --invest: #f59e0b;
+            --invest-bg: rgba(245, 158, 11, 0.15);
+            --invest-text: #fbbf24;
+
+            /* Footer Customizado */
+            --footer-bg: #05070c;
+        }
+
+        html[data-theme="light"] :root {
+            /* Tema Claro Premium Petroleum/Teal */
             --primary: #0f766e;        /* Verde Petróleo */
             --primary-light: #14b8a6;  /* Teal */
             --primary-bg: #f0fdfa;     /* Fundo Ultra Leve */
-            --bg-main: #f8fafc;        /* Fundo Soft Slate */
+            --bg-main: #f0f4f9;        /* Soft Slate */
             --text-main: #1e293b;      /* Slate 800 */
             --text-muted: #64748b;     /* Slate 500 */
             --border-color: #e2e8f0;   /* Linhas Sarris */
             --card-bg: #ffffff;
+            --input-bg: #f1f5f9;
             
-            /* Status Financeiros */
+            /* Status Financeiros - Otimizado Claro */
             --income: #10b981;
             --income-bg: #ecfdf5;
+            --income-text: #065f46;
+            
             --expense: #ef4444;
             --expense-bg: #fef2f2;
+            --expense-text: #991b1b;
+            
             --balance: #6366f1;
             --balance-bg: #e0e7ff;
+            --balance-text: #3730a3;
+            
             --invest: #f59e0b;
             --invest-bg: #fffbeb;
+            --invest-text: #92400e;
 
-            /* Footer Escuro Customizado */
-            --footer-bg: #0f172a;
+            --footer-bg: #e3ebf5;
         }
 
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-main);
+        body.upgrade-theme-scope {
+            background-color: var(--bg-main) !important;
+            color: var(--text-main) !important;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
@@ -64,14 +105,20 @@
             flex: 1;
         }
 
-        /* Cabeçalho do Dashboard */
+        /* Cabeçalho do Dashboard - Isolado da tag header global */
         .dashboard-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 20px;
+            height: auto !important;
+            min-height: unset !important;
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            text-align: left !important;
+            padding: 0 0 20px 0 !important;
+            background: none !important;
+            margin-top: 20px !important;
+            margin-bottom: 30px !important;
+            border-bottom: 1px solid var(--border-color) !important;
         }
 
         .header-title-area h2 {
@@ -92,7 +139,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background-color: #ffffff;
+            background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             color: var(--text-main);
             text-decoration: none;
@@ -125,7 +172,7 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 18px;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--border-color);
             padding-bottom: 12px;
         }
 
@@ -177,30 +224,40 @@
             letter-spacing: 0.5px;
         }
 
-        .filtro-control {
+        /* Garante harmonia perfeita de cores para inputs de data e text */
+        .filtro-control, 
+        input[type="date"].filtro-control, 
+        input[type="text"].filtro-control, 
+        select.filtro-control {
             height: 40px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0 12px;
-            font-size: 13px;
-            color: var(--text-main);
-            outline: none;
-            background-color: #ffffff;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 8px !important;
+            padding: 0 12px !important;
+            font-size: 13px !important;
+            color: var(--text-main) !important;
+            outline: none !important;
+            background-color: var(--input-bg) !important;
+            transition: border-color 0.2s, box-shadow 0.2s !important;
+            width: 100%;
         }
 
         .filtro-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(0, 242, 255, 0.15) !important;
         }
 
         select.filtro-control {
             appearance: none;
-            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            background-size: 14px;
-            padding-right: 32px;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 12px center !important;
+            background-size: 14px !important;
+            padding-right: 32px !important;
+        }
+
+        .filtro-control option {
+            background-color: var(--card-bg) !important;
+            color: var(--text-main) !important;
         }
 
         /* Botões rápidos de período */
@@ -208,12 +265,12 @@
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
-            border-top: 1px solid #f1f5f9;
+            border-top: 1px solid var(--border-color);
             padding-top: 16px;
         }
 
         .btn-periodo-rapido {
-            background-color: #ffffff;
+            background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             color: var(--text-muted);
             padding: 8px 14px;
@@ -236,7 +293,7 @@
             font-weight: 600;
         }
 
-        /* Seção centralizada de métricas (KPIs) */
+        /* Seção de KPIs */
         .kpi-section {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -258,10 +315,10 @@
             box-shadow: 0 6px 12px -1px rgba(0, 0, 0, 0.05);
         }
 
-        .kpi-card.income { border-top: 4px solid var(--income); }
-        .kpi-card.expense { border-top: 4px solid var(--expense); }
-        .kpi-card.invest { border-top: 4px solid var(--invest); }
-        .kpi-card.balance { border-top: 4px solid var(--balance); }
+        .kpi-card.income { border-top: 4px solid #10b981; }
+        .kpi-card.expense { border-top: 4px solid #ef4444; }
+        .kpi-card.invest { border-top: 4px solid #f59e0b; }
+        .kpi-card.balance { border-top: 4px solid #6366f1; }
 
         .kpi-label {
             font-size: 10px;
@@ -281,10 +338,10 @@
             border-radius: 99px;
             font-weight: 700;
         }
-        .kpi-card.balance .kpi-badge { background-color: var(--balance-bg); color: #3730a3; }
-        .kpi-card.income .kpi-badge { background-color: var(--income-bg); color: #065f46; }
-        .kpi-card.expense .kpi-badge { background-color: var(--expense-bg); color: #991b1b; }
-        .kpi-card.invest .kpi-badge { background-color: var(--invest-bg); color: #92400e; }
+        .kpi-card.balance .kpi-badge { background-color: var(--balance-bg); color: var(--balance-text); }
+        .kpi-card.income .kpi-badge { background-color: var(--income-bg); color: var(--income-text); }
+        .kpi-card.expense .kpi-badge { background-color: var(--expense-bg); color: var(--expense-text); }
+        .kpi-card.invest .kpi-badge { background-color: var(--invest-bg); color: var(--invest-text); }
 
         .kpi-value {
             font-family: 'Space Grotesk', sans-serif;
@@ -293,10 +350,10 @@
             word-break: break-all;
             margin: 4px 0 0 0;
         }
-        .kpi-card.income .kpi-value { color: #065f46; }
-        .kpi-card.expense .kpi-value { color: #991b1b; }
-        .kpi-card.invest .kpi-value { color: #92400e; }
-        .kpi-card.balance .kpi-value { color: #3730a3; }
+        .kpi-card.income .kpi-value { color: var(--income-text); }
+        .kpi-card.expense .kpi-value { color: var(--expense-text); }
+        .kpi-card.invest .kpi-value { color: var(--invest-text); }
+        .kpi-card.balance .kpi-value { color: var(--balance-text); }
 
         /* Grade de Gráficos */
         .charts-grid {
@@ -339,10 +396,10 @@
             font-weight: 600;
             border: 1px solid var(--border-color);
             border-radius: 6px;
-            color: var(--text-muted);
+            color: var(--text-main);
             outline: none;
             padding: 0 8px;
-            background-color: #ffffff;
+            background-color: var(--input-bg);
             cursor: pointer;
         }
 
@@ -420,7 +477,7 @@
         }
 
         .data-table tr:hover td {
-            background-color: rgba(248, 250, 252, 0.5);
+            background-color: rgba(248, 250, 252, 0.05);
         }
 
         /* Componentes de Status */
@@ -433,16 +490,17 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        .badge-income { background-color: var(--income-bg); color: #047857; }
-        .badge-expense { background-color: var(--expense-bg); color: #b91c1c; }
+        .badge-income { background-color: var(--income-bg); color: var(--income-text); }
+        .badge-expense { background-color: var(--expense-bg); color: var(--expense-text); }
 
         .socio-tag {
-            background-color: #e2e8f0;
-            color: #334155;
+            background-color: var(--input-bg);
+            color: var(--text-main);
             padding: 3px 8px;
             border-radius: 4px;
             font-size: 11px;
             font-weight: 600;
+            border: 1px solid var(--border-color);
         }
 
         /* Paginação */
@@ -466,7 +524,7 @@
         }
 
         .btn-pagination {
-            background-color: #ffffff;
+            background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             color: var(--text-main);
             padding: 6px 12px;
@@ -487,13 +545,13 @@
             cursor: not-allowed;
         }
 
-        /* Footer Escuro */
+        /* Footer */
         footer {
             background-color: var(--footer-bg);
-            color: #94a3b8;
+            color: var(--text-muted);
             padding: 35px 24px;
             font-size: 13px;
-            border-top: 1px solid #1e293b;
+            border-top: 1px solid var(--border-color);
             margin-top: 60px;
         }
 
@@ -506,19 +564,19 @@
         }
 
         .footer-left span {
-            color: #ffffff;
+            color: var(--text-main);
             font-weight: 600;
         }
 
         .footer-right a {
-            color: #94a3b8;
+            color: var(--text-muted);
             text-decoration: none;
             margin-left: 15px;
             transition: color 0.2s;
         }
 
         .footer-right a:hover {
-            color: var(--primary-light);
+            color: var(--primary);
         }
 
         /* Responsividade */
@@ -542,9 +600,18 @@
                 grid-template-columns: 1fr;
             }
             .dashboard-header {
-                flex-direction: column;
-                align-items: flex-start;
+                flex-direction: column !important;
+                align-items: flex-start !important;
                 gap: 16px;
+            }
+            .header-actions {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 12px;
+            }
+            .print-control-group {
+                justify-content: center;
             }
             .btn-header-back {
                 width: 100%;
@@ -562,11 +629,11 @@
 
         /* Impressão PDF Limpa */
         @media print {
-            body {
+            body.upgrade-theme-scope {
                 background: #ffffff !important;
                 color: #000000 !important;
             }
-            nav, .card-filtros, .btn-header-back, footer, th:last-child, td:last-child {
+            nav, .card-filtros, .header-actions, footer, th:last-child, td:last-child {
                 display: none !important;
             }
             .main-container {
@@ -576,12 +643,22 @@
             }
             .kpi-card {
                 box-shadow: none !important;
-                border: 1px solid var(--border-color) !important;
+                border: 1px solid #e2e8f0 !important;
+                background-color: #ffffff !important;
+                border-top-width: 4px !important;
+            }
+            .kpi-value {
+                color: #000000 !important;
             }
             .chart-card {
                 box-shadow: none !important;
-                border: 1px solid var(--border-color) !important;
+                border: 1px solid #e2e8f0 !important;
+                background-color: #ffffff !important;
                 page-break-inside: avoid;
+            }
+            /* Esconde gráficos quando solicitado */
+            body.no-print-charts .charts-grid {
+                display: none !important;
             }
         }
     </style>
@@ -593,16 +670,27 @@
     <div class="main-container">
 
         <!-- Cabeçalho do Dashboard -->
-        <header class="dashboard-header">
+        <div class="dashboard-header">
             <div class="header-title-area">
                 <h2>Controle e Análise de Caixa</h2>
                 <p>Métricas consolidadas, análises temporais e distribuição de contas do ecossistema.</p>
             </div>
-            <a href="/financeiro" class="btn-header-back">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                Voltar ao Caixa Geral
-            </a>
-        </header>
+            <div class="header-actions" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <!-- Print Controls -->
+                <div class="print-control-group" style="display: flex; align-items: center; gap: 8px; background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                    <input type="checkbox" id="print-charts-toggle" checked style="width: auto !important; height: auto !important; cursor: pointer; accent-color: var(--primary);">
+                    <label for="print-charts-toggle" style="font-size: 11px; font-weight: 700; color: var(--text-main); margin: 0; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;">Incluir Gráficos no PDF</label>
+                </div>
+                <button type="button" class="btn-header-back" id="btn-print-report" style="cursor: pointer; gap: 8px; display: inline-flex; align-items: center; background-color: var(--primary-bg); border-color: var(--primary); color: var(--primary);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    Imprimir Relatório
+                </button>
+                <a href="/financeiro" class="btn-header-back">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Voltar ao Caixa Geral
+                </a>
+            </div>
+        </div>
 
         <!-- Filtros Completos -->
         <section class="card-filtros">
@@ -753,6 +841,8 @@
                             <th>Descrição / Justificativa</th>
                             <th>Sócio Responsável</th>
                             <th style="text-align: right;">Valor</th>
+                            <th style="text-align: center;">Comprovante</th>
+                            <th style="text-align: center;">Ações</th>
                         </tr>
                     </thead>
                     <tbody id="tabela-corpo">
@@ -790,6 +880,9 @@
     <script>
         const transacoesOriginais = <%- JSON.stringify(transacoes) %>;
     </script>
+
+    <!-- Script Global para Animações e Auxiliares -->
+    <script src="/js/main.js"></script>
 
     <!-- Script de Processamento e Visualização -->
     <script>
@@ -907,6 +1000,27 @@
             // Mudar Agrupamento do Gráfico de Barras
             chartAgrupamento.addEventListener('change', renderCharts);
 
+            // Controle de Impressão
+            const printChartsToggle = document.getElementById('print-charts-toggle');
+            const btnPrintReport = document.getElementById('btn-print-report');
+
+            btnPrintReport.addEventListener('click', () => {
+                if (!printChartsToggle.checked) {
+                    document.body.classList.add('no-print-charts');
+                } else {
+                    document.body.classList.remove('no-print-charts');
+                }
+                window.print();
+            });
+
+            // Sincronizar alternância de tema com re-render dos gráficos
+            const themeToggles = document.querySelectorAll('#theme-toggle, #theme-toggle-logged');
+            themeToggles.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setTimeout(renderCharts, 50);
+                });
+            });
+
             // Algoritmo de Filtro Rápido
             function applyQuickPeriod(period) {
                 const today = new Date();
@@ -1000,17 +1114,22 @@
 
             // Recálculo de KPIs
             function calculateKPIs() {
-                let totalReceitasVal = 0;
-                let totalDespesasVal = 0; // Despesas / Custos sem Investimentos
-                let totalInvestimentosVal = 0;
+                let totalReceitasVal = 0; // Total Entradas
+                let totalDespesasVal = 0; // Total Saídas exceto Investimento
+                let totalInvestimentosVal = 0; // Saídas com 'Investimento' + Entradas de Aporte/Sócio
+                let totalSaidasVal = 0; // Total Geral Saídas
 
                 transacoesFiltradas.forEach(t => {
                     const val = Number(t.valor);
                     if (t.tipo === 'entrada') {
                         totalReceitasVal += val;
+                        // Classificação de aporte de sócio/investimento
+                        if (t.categoria && (t.categoria.includes('Aporte') || t.categoria.includes('Investimento'))) {
+                            totalInvestimentosVal += val;
+                        }
                     } else if (t.tipo === 'saida') {
-                        // Classificação de Investimentos (Sócio ou da empresa)
-                        if (t.categoria.includes('Investimento') || t.categoria.includes('Investimentos')) {
+                        totalSaidasVal += val;
+                        if (t.categoria && (t.categoria.includes('Investimento') || t.categoria.includes('Investimentos'))) {
                             totalInvestimentosVal += val;
                         } else {
                             totalDespesasVal += val;
@@ -1018,7 +1137,6 @@
                     }
                 });
 
-                const totalSaidasVal = totalDespesasVal + totalInvestimentosVal;
                 const saldoVal = totalReceitasVal - totalSaidasVal;
 
                 // Margem / Rentabilidade %
@@ -1039,14 +1157,14 @@
                 const cardLucro = kpiLucro.closest('.kpi-card');
                 if (saldoVal < 0) {
                     cardLucro.style.borderTopColor = 'var(--expense)';
-                    kpiLucro.style.color = '#991b1b';
+                    kpiLucro.style.color = 'var(--expense-text)';
                     kpiLucroBadge.style.backgroundColor = 'var(--expense-bg)';
-                    kpiLucroBadge.style.color = '#991b1b';
+                    kpiLucroBadge.style.color = 'var(--expense-text)';
                 } else {
                     cardLucro.style.borderTopColor = 'var(--balance)';
-                    kpiLucro.style.color = '#3730a3';
+                    kpiLucro.style.color = 'var(--balance-text)';
                     kpiLucroBadge.style.backgroundColor = 'var(--balance-bg)';
-                    kpiLucroBadge.style.color = '#3730a3';
+                    kpiLucroBadge.style.color = 'var(--balance-text)';
                 }
             }
 
@@ -1103,8 +1221,7 @@
                 });
 
                 // Ordenar chaves
-                // Para simplificar, se for mensal ou anual, mantemos a ordem cronológica invertida ou normalizada
-                const chavesOrdenadas = Object.keys(agrupado).reverse(); // Como as transações já vêm ordenadas desc, revertemos para cronológico normal!
+                const chavesOrdenadas = Object.keys(agrupado).reverse(); 
                 
                 const dataEntradas = [];
                 const dataSaidas = [];
@@ -1115,6 +1232,10 @@
                 });
 
                 if (chartBarras) chartBarras.destroy();
+
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                const gridColor = isLight ? '#e2e8f0' : '#1e293b';
+                const textColor = isLight ? '#64748b' : '#94a3b8';
 
                 chartBarras = new Chart(ctx, {
                     type: 'bar',
@@ -1144,6 +1265,7 @@
                             legend: {
                                 position: 'top',
                                 labels: {
+                                    color: textColor,
                                     font: { family: 'Inter', size: 11, weight: '500' },
                                     usePointStyle: true,
                                     pointStyle: 'rectRounded'
@@ -1168,11 +1290,15 @@
                         scales: {
                             x: {
                                 grid: { display: false },
-                                ticks: { font: { family: 'Inter', size: 10 } }
+                                ticks: { 
+                                    color: textColor,
+                                    font: { family: 'Inter', size: 10 } 
+                                }
                             },
                             y: {
-                                grid: { color: '#f1f5f9' },
+                                grid: { color: gridColor },
                                 ticks: {
+                                    color: textColor,
                                     font: { family: 'Inter', size: 10 },
                                     callback: function(value) {
                                         return 'R$ ' + value.toLocaleString('pt-BR', {maximumFractionDigits: 0});
@@ -1199,6 +1325,9 @@
                 const values = Object.values(categorias);
 
                 if (chartPizza) chartPizza.destroy();
+
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                const textColor = isLight ? '#64748b' : '#94a3b8';
 
                 if (labels.length === 0) {
                     // Sem dados
@@ -1244,7 +1373,7 @@
                             data: values,
                             backgroundColor: colors.slice(0, labels.length),
                             borderWidth: 2,
-                            borderColor: '#ffffff'
+                            borderColor: isLight ? '#ffffff' : '#111827'
                         }]
                     },
                     options: {
@@ -1255,6 +1384,7 @@
                             legend: {
                                 position: 'right',
                                 labels: {
+                                    color: textColor,
                                     font: { family: 'Inter', size: 10, weight: '500' },
                                     boxWidth: 12,
                                     usePointStyle: true
@@ -1285,7 +1415,7 @@
                 if (transacoesFiltradas.length === 0) {
                     tabelaCorpo.innerHTML = `
                         <tr>
-                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">
                                 Nenhuma transação localizada com os filtros definidos.
                             </td>
                         </tr>
@@ -1316,6 +1446,26 @@
                     const valorStr = (t.tipo === 'saida' ? '- ' : '') + 'R$ ' + valorNum.toLocaleString('pt-BR', {minimumFractionDigits: 2});
                     const colorStyle = t.tipo === 'entrada' ? 'color: #047857; font-weight: 600;' : 'color: #b91c1c; font-weight: 600;';
 
+                    const comprovanteCol = t.comprovante_url ? `
+                        <td style="text-align: center;">
+                            <a href="${t.comprovante_url}" target="_blank" class="badge badge-income" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--income-text);">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> Anexo
+                            </a>
+                        </td>
+                    ` : `<td style="text-align: center; color: var(--text-muted);">-</td>`;
+
+                    const isOwnerOrAdmin = t.usuario_id === '<%= user ? user.id : "" %>' || '<%= user ? user.role : "" %>' === 'admin';
+                    const acoesCol = isOwnerOrAdmin ? `
+                        <td style="text-align: center;">
+                            <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
+                                <a href="/financeiro/editar/${t.id}" class="btn-pagination" style="background-color: var(--balance-bg); border-color: var(--balance); color: var(--balance-text); font-size: 11px; padding: 4px 8px; text-decoration: none; border-radius: 4px;">Editar</a>
+                                <form action="/api/financeiro/delete/${t.id}" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');" style="display: inline; margin: 0;">
+                                    <button type="submit" class="btn-delete" style="padding: 4px 8px; font-size: 11px;">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    ` : `<td style="text-align: center; color: var(--text-muted); font-size: 11px;">Visualização</td>`;
+
                     tr.innerHTML = `
                         <td>${dataStr}</td>
                         <td><span class="badge ${badgeClass}">${tipoLabel}</span></td>
@@ -1323,6 +1473,8 @@
                         <td>${t.descricao}</td>
                         <td><span class="socio-tag">${socioNome}</span></td>
                         <td style="text-align: right; ${colorStyle}">${valorStr}</td>
+                        ${comprovanteCol}
+                        ${acoesCol}
                     `;
                     tabelaCorpo.appendChild(tr);
                 });

@@ -423,13 +423,14 @@
                             <th>Descrição / Justificativa</th>
                             <th>Sócio Responsável</th>
                             <th>Valor</th>
+                            <th style="text-align: center;">Comprovante</th>
                             <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>
                         <% if (transacoes.length === 0) { %>
                             <tr>
-                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">Nenhuma transação registrada.</td>
+                                <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">Nenhuma transação registrada.</td>
                             </tr>
                         <% } %>
                         <% transacoes.forEach(t => { %>
@@ -450,11 +451,23 @@
                                 <td style="font-weight: 600; color: <%= t.tipo === 'entrada' ? '#047857' : '#b91c1c' %>;">
                                     <%= t.tipo === 'saida' ? '- ' : '' %>R$ <%= Number(t.valor).toLocaleString('pt-BR', {minimumFractionDigits: 2}) %>
                                 </td>
+                                <td style="text-align: center;">
+                                    <% if (t.comprovante_url) { %>
+                                        <a href="<%= t.comprovante_url %>" target="_blank" class="badge badge-income" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #047857;">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> Anexo
+                                        </a>
+                                    <% } else { %>
+                                        <span style="color: var(--text-muted);">-</span>
+                                    <% } %>
+                                </td>
                                 <td>
                                     <% if (t.usuario_id === user.id || user.role === 'admin') { %>
-                                        <form action="/api/financeiro/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');" style="display: inline;">
-                                            <button type="submit" class="btn-delete">Excluir</button>
-                                        </form>
+                                        <div style="display: flex; gap: 6px; align-items: center;">
+                                            <a href="/financeiro/editar/<%= t.id %>" class="btn-novo-registro" style="background-color: var(--balance); border-color: var(--balance); padding: 5px 10px; font-size: 11px; text-transform: none; border-radius: 4px; font-weight: 600;">Editar</a>
+                                            <form action="/api/financeiro/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');" style="display: inline; margin: 0;">
+                                                <button type="submit" class="btn-delete" style="padding: 5px 10px;">Excluir</button>
+                                            </form>
+                                        </div>
                                     <% } else { %>
                                         <span style="font-size: 0.8rem; color: var(--text-muted);">Visualização</span>
                                     <% } %>

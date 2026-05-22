@@ -248,7 +248,7 @@
                 <span>Insira movimentações de caixa, aportes e despesas para atualização em tempo real. Para aportes de investimento dos sócios, utilize <b>Entrada</b> e a categoria de <b>Aporte de Sócio</b>.</span>
             </div>
 
-            <form action="/api/financeiro" method="POST">
+            <form action="/api/financeiro" method="POST" enctype="multipart/form-data">
                 <div class="form-group">
                     <label for="tipo">Tipo de Fluxo</label>
                     <select id="tipo" name="tipo" class="input-control" required>
@@ -258,24 +258,12 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="categoria">Categoria</label>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label for="categoria" style="margin-bottom: 0;">Categoria</label>
+                        <a href="/financeiro/categorias" style="font-size: 11px; font-weight: 600; color: var(--primary-light); text-decoration: none;">⚙️ Gerenciar Categorias</a>
+                    </div>
                     <select id="categoria" name="categoria" class="input-control" required>
-                        <!-- Entradas -->
-                        <optgroup label="Entradas (Receitas)">
-                            <option value="Vendas">Vendas / Faturamento</option>
-                            <option value="Aporte de Capital / Investimento de Sócio">Aporte de Sócio (Aporte / Ajuda de Caixa)</option>
-                            <option value="Outras Receitas">Outras Receitas</option>
-                        </optgroup>
-                        <!-- Saídas -->
-                        <optgroup label="Saídas (Despesas / Custos)">
-                            <option value="Custos Fixos">Custos Fixos (Aluguel, Licenças, etc.)</option>
-                            <option value="Custos Variáveis">Custos Variáveis (Insumos, Taxas, etc.)</option>
-                            <option value="Investimentos da Empresa">Investimentos da Empresa (Equipamentos, R&D)</option>
-                            <option value="Despesas Mensais">Despesas Mensais</option>
-                            <option value="Despesas Semanais">Despesas Semanais</option>
-                            <option value="Serviços Terceiros">Serviços de Terceiros</option>
-                            <option value="Outros">Outros</option>
-                        </optgroup>
+                        <!-- Preenchido dinamicamente pelo JavaScript -->
                     </select>
                 </div>
 
@@ -292,6 +280,12 @@
                 <div class="form-group">
                     <label for="descricao">Descrição / Justificativa</label>
                     <input type="text" id="descricao" name="descricao" class="input-control" placeholder="Ex: Aporte servidores, fornecedor, etc." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="comprovante">Anexar Comprovante (Opcional - Imagem ou PDF)</label>
+                    <input type="file" id="comprovante" name="comprovante" class="input-control" accept=".png,.jpg,.jpeg,.pdf" style="padding-top: 10px;">
+                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Tamanho máximo: 10MB. Aceita PNG, JPG, JPEG e PDF.</span>
                 </div>
 
                 <button type="submit" class="btn-submit">+ Confirmar Lançamento</button>
@@ -322,6 +316,35 @@
                 const today = new Date().toISOString().split('T')[0];
                 dateInput.value = today;
             }
+
+            // Filtro Dinâmico de Categorias por Tipo
+            const allCategorias = <%- JSON.stringify(categorias) %>;
+            const tipoSelect = document.getElementById('tipo');
+            const categoriaSelect = document.getElementById('categoria');
+
+            function updateCategories() {
+                const selectedTipo = tipoSelect.value;
+                categoriaSelect.innerHTML = '';
+
+                const filtered = allCategorias.filter(c => c.tipo === selectedTipo);
+
+                filtered.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.nome;
+                    opt.textContent = c.nome;
+                    categoriaSelect.appendChild(opt);
+                });
+
+                if (filtered.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Nenhuma categoria cadastrada';
+                    categoriaSelect.appendChild(opt);
+                }
+            }
+
+            tipoSelect.addEventListener('change', updateCategories);
+            updateCategories();
         });
     </script>
 </body>

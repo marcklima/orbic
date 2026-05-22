@@ -825,7 +825,7 @@ app.post('/api/admin/usuarios/:id/role', requireSuperAdmin, async (req, res) => 
 });
 
 // ==========================================
-// MÓDULO FINANCEIRO (ZENTS)
+// MÓDULO FINANCEIRO (ZENTS) - RECURSOS AVANÇADOS
 // ==========================================
 const requireZents = (req, res, next) => {
     if (!req.session.user || (req.session.user.role !== 'zents' && req.session.user.role !== 'admin')) {
@@ -834,34 +834,172 @@ const requireZents = (req, res, next) => {
     next();
 };
 
+const fs = require('fs');
+
+// Garante as pastas físicas de uploads/fallbacks
+const comprovantesDir = path.join(__dirname, 'public', 'uploads', 'comprovantes');
+if (!fs.existsSync(comprovantesDir)) {
+    fs.mkdirSync(comprovantesDir, { recursive: true });
+}
+
+// Configuração do Multer para Comprovantes do Caixa
+const comprovanteStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, comprovantesDir);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        const ext = path.extname(file.originalname).toLowerCase();
+        cb(null, 'comprovante-' + uniqueSuffix + ext);
+    }
+});
+
+const uploadComprovante = multer({
+    storage: comprovanteStorage,
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+    fileFilter: (req, file, cb) => {
+        const allowedTypes = /jpeg|jpg|png|pdf/;
+        const ext = path.extname(file.originalname).toLowerCase();
+        const mime = file.mimetype;
+        if (allowedTypes.test(ext) && (allowedTypes.test(mime) || mime === 'application/pdf')) {
+            cb(null, true);
+        } else {
+            cb(new Error('Formato inválido. Apenas JPG, PNG ou PDF são permitidos.'));
+        }
+    }
+});
+
+// Mecanismo de Fallback para Comprovantes (Mapeamento de ID -> URL)
+const mappingPath = path.join(__dirname, 'public', 'uploads', 'comprovantes_mapping.json');
+const getComprovanteMappings = () => {
+    if (!fs.existsSync(mappingPath)) {
+        return {};
+    }
+    try {
+        return JSON.parse(fs.readFileSync(mappingPath, 'utf8'));
+    } catch (e) {
+        return {};
+    }
+};
+
+const saveComprovanteMapping = (id, url) => {
+    const mappings = getComprovanteMappings();
+    mappings[id] = url;
+    fs.writeFileSync(mappingPath, JSON.stringify(mappings, null, 2));
+};
+
+const deleteComprovanteMapping = (id) => {
+    const mappings = getComprovanteMappings();
+    if (mappings[id]) {
+        const filePath = path.join(__dirname, 'public', mappings[id]);
+        if (fs.existsSync(filePath)) {
+            try { fs.unlinkSync(filePath); } catch (e) { console.error("Erro ao deletar arquivo físico do comprovante:", e.message); }
+        }
+        delete mappings[id];
+        fs.writeFileSync(mappingPath, JSON.stringify(mappings, null, 2));
+    }
+};
+
+// Mecanismo de Fallback para Categorias
+const fallbackCategoriesPath = path.join(__dirname, 'public', 'uploads', 'categorias_fallback.json');
+const defaultCategories = [
+    { id: 'cat-1', nome: 'Vendas / Faturamento', tipo: 'entrada' },
+    { id: 'cat-2', nome: 'Aporte de Capital / Investimento de Sócio', tipo: 'entrada' },
+    { id: 'cat-3', nome: 'Outras Receitas', tipo: 'entrada' },
+    { id: 'cat-4', nome: 'Custos Fixos (Aluguel, Licenças, etc.)', tipo: 'saida' },
+    { id: 'cat-5', nome: 'Custos Variáveis (Insumos, Taxas, etc.)', tipo: 'saida' },
+    { id: 'cat-6', nome: 'Investimentos da Empresa (Equipamentos, R&D)', tipo: 'saida' },
+    { id: 'cat-7', nome: 'Despesas Mensais', tipo: 'saida' },
+    { id: 'cat-8', nome: 'Despesas Semanais', tipo: 'saida' },
+    { id: 'cat-9', nome: 'Serviços de Terceiros', tipo: 'saida' },
+    { id: 'cat-10', nome: 'Outros', tipo: 'saida' }
+];
+
+const getFallbackCategories = () => {
+    if (!fs.existsSync(fallbackCategoriesPath)) {
+        fs.writeFileSync(fallbackCategoriesPath, JSON.stringify(defaultCategories, null, 2));
+        return defaultCategories;
+    }
+    try {
+        return JSON.parse(fs.readFileSync(fallbackCategoriesPath, 'utf8'));
+    } catch (e) {
+        return defaultCategories;
+    }
+};
+
+const saveFallbackCategories = (cats) => {
+    fs.writeFileSync(fallbackCategoriesPath, JSON.stringify(cats, null, 2));
+};
+
+const getActiveCategories = async () => {
+    try {
+        const { data, error } = await supabaseAdmin
+            .from('financeiro_categorias')
+            .select('*')
+            .order('nome', { ascending: true });
+        
+        if (error || !data || data.length === 0) {
+            throw new Error(error ? error.message : "Sem dados no banco");
+        }
+        return data;
+    } catch (err) {
+        return getFallbackCategories();
+    }
+};
+
+// ==================== ROTAS PRINCIPAIS FINANCEIRO ====================
+
+// Rota Caixa Geral
 app.get('/financeiro', requireZents, async (req, res) => {
-    // Busca transações e faz JOIN com perfis_usuarios para pegar o nome
-    const { data: transacoes, error } = await supabase
-        .from('financeiro_zents')
-        .select('*, perfis_usuarios(nome_completo)')
-        .order('data_evento', { ascending: false });
+    try {
+        const { data: transacoes, error } = await supabaseAdmin
+            .from('financeiro_zents')
+            .select('*, perfis_usuarios(nome_completo)')
+            .order('data_evento', { ascending: false });
 
-    res.render('upgrade/financeiro', { 
-        transacoes: transacoes || [], 
-        erro: error ? error.message : null 
-    });
+        const mappings = getComprovanteMappings();
+        const transacoesComComprovante = (transacoes || []).map(t => ({
+            ...t,
+            comprovante_url: t.comprovante_url || mappings[t.id] || null
+        }));
+
+        res.render('upgrade/financeiro', { 
+            transacoes: transacoesComComprovante, 
+            erro: error ? error.message : null 
+        });
+    } catch (e) {
+        res.render('upgrade/financeiro', { transacoes: [], erro: e.message });
+    }
 });
 
-app.get('/financeiro/novo', requireZents, (req, res) => {
-    res.render('upgrade/financeiro_novo');
+// Novo Lançamento Form
+app.get('/financeiro/novo', requireZents, async (req, res) => {
+    try {
+        const categorias = await getActiveCategories();
+        res.render('upgrade/financeiro_novo', { categorias });
+    } catch (e) {
+        res.render('upgrade/financeiro_novo', { categorias: defaultCategories });
+    }
 });
 
+// Rota Dashboard Financeiro
 app.get('/financeiro/dashboard', requireZents, async (req, res) => {
     try {
-        const { data: transacoes, error } = await supabase
+        const { data: transacoes, error } = await supabaseAdmin
             .from('financeiro_zents')
             .select('*, perfis_usuarios(nome_completo)')
             .order('data_evento', { ascending: false });
 
         if (error) throw error;
 
+        const mappings = getComprovanteMappings();
+        const transacoesComComprovante = (transacoes || []).map(t => ({
+            ...t,
+            comprovante_url: t.comprovante_url || mappings[t.id] || null
+        }));
+
         res.render('upgrade/financeiro_dashboard', { 
-            transacoes: transacoes || [], 
+            transacoes: transacoesComComprovante, 
             erro: null 
         });
     } catch (e) {
@@ -873,23 +1011,53 @@ app.get('/financeiro/dashboard', requireZents, async (req, res) => {
     }
 });
 
-app.post('/api/financeiro', requireZents, async (req, res) => {
+// Rota POST: Salvar Novo Lançamento
+app.post('/api/financeiro', requireZents, uploadComprovante.single('comprovante'), async (req, res) => {
     try {
         const { tipo, categoria, valor, descricao, data_evento } = req.body;
-        // Tratamento do valor (ex: 1.500,50 -> 1500.50)
         let val = valor.replace(/\./g, '').replace(',', '.');
         val = parseFloat(val);
 
-        const { error } = await supabase.from('financeiro_zents').insert({
-            usuario_id: req.session.user.id,
-            tipo: tipo,
-            categoria: categoria,
-            valor: val,
-            descricao: descricao,
-            data_evento: data_evento
-        });
+        let finalComprovanteUrl = req.file ? '/uploads/comprovantes/' + req.file.filename : null;
 
-        if (error) throw error;
+        const payload = {
+            usuario_id: req.session.user.id,
+            tipo,
+            categoria,
+            valor: val,
+            descricao,
+            data_evento
+        };
+
+        if (finalComprovanteUrl) {
+            payload.comprovante_url = finalComprovanteUrl;
+        }
+
+        // Tenta inserir no banco
+        const { data: inserted, error } = await supabaseAdmin
+            .from('financeiro_zents')
+            .insert([payload])
+            .select();
+
+        if (error) {
+            // Caso dê erro de coluna inexistente no banco físico do Supabase, fazemos o fallback local
+            if (error.message && (error.message.includes('comprovante_url') || error.code === '42703')) {
+                delete payload.comprovante_url;
+                const { data: retryData, error: retryError } = await supabaseAdmin
+                    .from('financeiro_zents')
+                    .insert([payload])
+                    .select();
+
+                if (retryError) throw retryError;
+
+                if (finalComprovanteUrl && retryData && retryData[0]) {
+                    saveComprovanteMapping(retryData[0].id, finalComprovanteUrl);
+                }
+            } else {
+                throw error;
+            }
+        }
+        
         res.redirect('/financeiro?success=true');
     } catch (e) {
         console.error("Erro no financeiro:", e.message);
@@ -897,25 +1065,232 @@ app.post('/api/financeiro', requireZents, async (req, res) => {
     }
 });
 
+// Rota GET: Formulário de Edição (Correção de Lançamentos)
+app.get('/financeiro/editar/:id', requireZents, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { data: transacao, error } = await supabaseAdmin
+            .from('financeiro_zents')
+            .select('*')
+            .eq('id', id)
+            .single();
+
+        if (error || !transacao) {
+            return res.status(404).send("Lançamento não encontrado no banco.");
+        }
+
+        // Merge comprovante
+        const mappings = getComprovanteMappings();
+        transacao.comprovante_url = transacao.comprovante_url || mappings[id] || null;
+
+        const categorias = await getActiveCategories();
+        res.render('upgrade/financeiro_editar', { transacao, categorias });
+    } catch (e) {
+        res.status(500).send("Erro ao carregar edição: " + e.message);
+    }
+});
+
+// Rota POST: Salvar Correção de Lançamento
+app.post('/api/financeiro/editar/:id', requireZents, uploadComprovante.single('comprovante'), async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { tipo, categoria, valor, descricao, data_evento } = req.body;
+        let val = valor.replace(/\./g, '').replace(',', '.');
+        val = parseFloat(val);
+
+        // Verifica permissão/autorização
+        const { data: row } = await supabaseAdmin.from('financeiro_zents').select('usuario_id, comprovante_url').eq('id', id).single();
+        if (!row) return res.status(404).send("Lançamento não encontrado.");
+        
+        if (row.usuario_id !== req.session.user.id && req.session.user.role !== 'admin') {
+            return res.status(403).send("Você não tem permissão para editar este registro.");
+        }
+
+        let finalComprovanteUrl = req.file ? '/uploads/comprovantes/' + req.file.filename : null;
+
+        const payload = {
+            tipo,
+            categoria,
+            valor: val,
+            descricao,
+            data_evento
+        };
+
+        const mappings = getComprovanteMappings();
+        const oldComprovanteUrl = row.comprovante_url || mappings[id] || null;
+
+        if (finalComprovanteUrl) {
+            payload.comprovante_url = finalComprovanteUrl;
+            // Se tinha comprovante antigo local, deleta o arquivo antigo
+            if (oldComprovanteUrl && oldComprovanteUrl.startsWith('/uploads/comprovantes/')) {
+                const oldPath = path.join(__dirname, 'public', oldComprovanteUrl);
+                if (fs.existsSync(oldPath)) {
+                    try { fs.unlinkSync(oldPath); } catch (e) {}
+                }
+            }
+        }
+
+        const { error } = await supabaseAdmin
+            .from('financeiro_zents')
+            .update(payload)
+            .eq('id', id);
+
+        if (error) {
+            // Se houver erro de coluna inexistente no update
+            if (error.message && (error.message.includes('comprovante_url') || error.code === '42703')) {
+                delete payload.comprovante_url;
+                const { error: retryError } = await supabaseAdmin
+                    .from('financeiro_zents')
+                    .update(payload)
+                    .eq('id', id);
+
+                if (retryError) throw retryError;
+
+                if (finalComprovanteUrl) {
+                    saveComprovanteMapping(id, finalComprovanteUrl);
+                }
+            } else {
+                throw error;
+            }
+        } else {
+            // Caso atualize no Supabase e a coluna exista, mas tivermos no mapping local, limpa o mapping
+            if (finalComprovanteUrl && mappings[id]) {
+                const map = getComprovanteMappings();
+                delete map[id];
+                fs.writeFileSync(mappingPath, JSON.stringify(map, null, 2));
+            }
+        }
+
+        res.redirect('/financeiro?updated=true');
+    } catch (e) {
+        console.error("Erro ao editar lançamento:", e.message);
+        res.status(500).send("Erro ao editar transação: " + e.message);
+    }
+});
+
+// Rota POST: Excluir Lançamento (Com limpeza de comprovantes)
 app.post('/api/financeiro/delete/:id', requireZents, async (req, res) => {
     try {
         const { id } = req.params;
         
-        // Autorização no Node.js
-        const { data: row } = await supabase.from('financeiro_zents').select('usuario_id').eq('id', id).single();
+        // Autorização
+        const { data: row } = await supabaseAdmin.from('financeiro_zents').select('usuario_id, comprovante_url').eq('id', id).single();
         if (!row) return res.status(404).send("Registro não encontrado.");
         
         if (row.usuario_id !== req.session.user.id && req.session.user.role !== 'admin') {
-            return res.status(403).send("Você não tem permissão para excluir um registro criado por outro sócio.");
+            return res.status(403).send("Você não tem permissão para excluir este registro.");
         }
 
-        const { error } = await supabase.from('financeiro_zents').delete().eq('id', id);
+        // Deleta arquivos de comprovante físicos vinculados
+        const mappings = getComprovanteMappings();
+        const compUrl = row.comprovante_url || mappings[id] || null;
+        if (compUrl && compUrl.startsWith('/uploads/comprovantes/')) {
+            const compPath = path.join(__dirname, 'public', compUrl);
+            if (fs.existsSync(compPath)) {
+                try { fs.unlinkSync(compPath); } catch (e) {}
+            }
+        }
+
+        // Limpa mapeamentos locais de fallback
+        deleteComprovanteMapping(id);
+
+        const { error } = await supabaseAdmin.from('financeiro_zents').delete().eq('id', id);
         if (error) throw error;
         
         res.redirect('/financeiro?deleted=true');
     } catch (e) {
         console.error("Erro ao deletar financeiro:", e.message);
         res.status(500).send("Erro ao deletar transação: " + e.message);
+    }
+});
+
+// ==================== CRUD DE CATEGORIAS ====================
+
+// Rota GET: Listagem e Gerenciamento de Categorias
+app.get('/financeiro/categorias', requireZents, async (req, res) => {
+    try {
+        const categorias = await getActiveCategories();
+        res.render('upgrade/financeiro_categorias', { categorias, erro: null });
+    } catch (e) {
+        res.render('upgrade/financeiro_categorias', { categorias: defaultCategories, erro: e.message });
+    }
+});
+
+// Rota POST: Criar Categoria
+app.post('/api/financeiro/categorias', requireZents, async (req, res) => {
+    try {
+        const { nome, tipo } = req.body;
+        const payload = {
+            nome: nome.trim(),
+            tipo,
+            usuario_id: req.session.user.id
+        };
+
+        try {
+            const { error } = await supabaseAdmin.from('financeiro_categorias').insert([payload]);
+            if (error) throw error;
+        } catch (dbErr) {
+            // Fallback local se a tabela não existir
+            const cats = getFallbackCategories();
+            const newCat = {
+                id: 'cat-local-' + Date.now(),
+                nome: payload.nome,
+                tipo: payload.tipo,
+                usuario_id: payload.usuario_id
+            };
+            cats.push(newCat);
+            saveFallbackCategories(cats);
+        }
+
+        res.redirect('/financeiro/categorias?success=true');
+    } catch (e) {
+        res.status(500).send("Erro ao criar categoria: " + e.message);
+    }
+});
+
+// Rota POST: Editar Categoria
+app.post('/api/financeiro/categorias/editar/:id', requireZents, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { nome } = req.body;
+
+        try {
+            const { error } = await supabaseAdmin.from('financeiro_categorias').update({ nome: nome.trim() }).eq('id', id);
+            if (error) throw error;
+        } catch (dbErr) {
+            // Fallback local
+            const cats = getFallbackCategories();
+            const cat = cats.find(c => c.id === id);
+            if (cat) {
+                cat.nome = nome.trim();
+                saveFallbackCategories(cats);
+            }
+        }
+
+        res.redirect('/financeiro/categorias?updated=true');
+    } catch (e) {
+        res.status(500).send("Erro ao editar categoria: " + e.message);
+    }
+});
+
+// Rota POST: Deletar Categoria
+app.post('/api/financeiro/categorias/delete/:id', requireZents, async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        try {
+            const { error } = await supabaseAdmin.from('financeiro_categorias').delete().eq('id', id);
+            if (error) throw error;
+        } catch (dbErr) {
+            // Fallback local
+            let cats = getFallbackCategories();
+            cats = cats.filter(c => c.id !== id);
+            saveFallbackCategories(cats);
+        }
+
+        res.redirect('/financeiro/categorias?deleted=true');
+    } catch (e) {
+        res.status(500).send("Erro ao deletar categoria: " + e.message);
     }
 });
 
