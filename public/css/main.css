@@ -190,7 +190,7 @@ h1, h2, h3, .title-tech {
     position: fixed;
     pointer-events: none;
     z-index: 9999;
-    transition: transform 0.15s ease-out;
+    transition: transform 0.15s ease-out, opacity 0.2s ease, visibility 0.2s ease;
     mix-blend-mode: difference;
 }
 
@@ -201,6 +201,12 @@ h1, h2, h3, .title-tech {
     position: fixed;
     pointer-events: none;
     z-index: 9999;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.cursor-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
 }
 
 /* Menu Fixo 100% largura */

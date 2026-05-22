@@ -30,13 +30,80 @@
     .dropdown:hover .dropdown-content {
         display: block;
     }
+    .dropbtn {
+        color: var(--text-muted) !important;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+    .dropbtn:hover {
+        color: var(--primary) !important;
+    }
+    
+    /* Dropdown text e dropbtn no tema claro */
+    [data-theme="light"] .dropdown-content {
+        background-color: var(--bg-surface) !important;
+        border: 1px solid var(--border-soft) !important;
+        box-shadow: var(--shadow-premium) !important;
+    }
+    [data-theme="light"] .dropdown-content a {
+        color: var(--text-main) !important;
+    }
+    [data-theme="light"] .dropdown-content a:hover {
+        background-color: var(--primary-bg) !important;
+        color: var(--primary) !important;
+    }
+    [data-theme="light"] .dropbtn {
+        color: var(--text-main) !important;
+    }
+
+    /* Estilos do Botão Toggle de Temas Minimalista */
+    .theme-toggle {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-main);
+        transition: color 0.3s ease, transform 0.2s ease;
+        margin-right: 15px; /* Margem lateral premium para afastar do avatar */
+        outline: none;
+    }
+    .theme-toggle:hover {
+        color: var(--primary);
+        transform: scale(1.1);
+    }
+    .theme-toggle svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        transition: all 0.3s ease;
+    }
+    /* Comportamento dinâmico dos ícones de Sol e Lua */
+    html:not([data-theme="light"]) .theme-toggle .sun-icon {
+        display: block;
+    }
+    html:not([data-theme="light"]) .theme-toggle .moon-icon {
+        display: none;
+    }
+    html[data-theme="light"] .theme-toggle .sun-icon {
+        display: none;
+    }
+    html[data-theme="light"] .theme-toggle .moon-icon {
+        display: block;
+    }
 </style>
 <nav>
     <a href="/" class="logo">ORBIC</a>
     <div class="nav-links" style="display: flex; align-items: center;">
         <% if (typeof user !== 'undefined' && user && (user.email === 'palavraevidaonlina@gmail.com' || user.email === 'palavraevidaonline@gmail.com' || user.role === 'admin')) { %>
         <div class="dropdown">
-            <a href="#" class="dropbtn" style="color: #aaa;">Em Produção ▼</a>
+            <a href="#" class="dropbtn">Em Produção ▼</a>
             <div class="dropdown-content">
                 <a href="/intellect">Intellect</a>
                 <a href="/hubimb">Hubimb</a>
@@ -65,7 +132,17 @@
             <% } %>
             
             <div style="display: flex; align-items: center; margin-left: 30px; border-left: 1px solid rgba(255,255,255,0.2); padding-left: 20px;">
-                <button id="theme-toggle-logged" class="theme-toggle" title="Alternar Tema (Dia/Noite)">☀️</button>
+                <button id="theme-toggle-logged" class="theme-toggle" title="Alternar Tema (Dia/Noite)">
+                    <!-- Minimalist Sun SVG -->
+                    <svg class="sun-icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <!-- Minimalist Moon SVG -->
+                    <svg class="moon-icon" viewBox="0 0 24 24">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
                 <% if (user.picture) { %>
                     <img src="<%= user.picture %>" alt="User" style="width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--primary); margin-right: 10px;">
                 <% } %>
@@ -74,7 +151,17 @@
             </div>
         <% } else { %>
             <div style="display: flex; align-items: center; margin-left: 30px;">
-                <button id="theme-toggle" class="theme-toggle" title="Alternar Tema (Dia/Noite)">☀️</button>
+                <button id="theme-toggle" class="theme-toggle" title="Alternar Tema (Dia/Noite)">
+                    <!-- Minimalist Sun SVG -->
+                    <svg class="sun-icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <!-- Minimalist Moon SVG -->
+                    <svg class="moon-icon" viewBox="0 0 24 24">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
                 <a href="#contato">Contato</a>
                 <a href="/login" style="color: #fff; background: transparent; border: 1px solid rgba(255,255,255,0.3); padding: 6px 18px; border-radius: 4px; font-weight: 500; font-size: 0.9rem; margin-left: 30px; display: flex; align-items: center; gap: 8px; transition: 0.3s; text-decoration: none;" onmouseover="this.style.borderColor='var(--primary)'; this.style.color='var(--primary)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.3)'; this.style.color='#fff';">
                     Login
