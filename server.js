@@ -1098,8 +1098,8 @@ app.post('/api/financeiro/editar/:id', requireZents, uploadComprovante.single('c
         let val = valor.replace(/\./g, '').replace(',', '.');
         val = parseFloat(val);
 
-        // Verifica permissão/autorização
-        const { data: row } = await supabaseAdmin.from('financeiro_zents').select('usuario_id, comprovante_url').eq('id', id).single();
+        // Verifica permissão/autorização (Usamos select('*') para ser resiliente caso a coluna comprovante_url não exista fisicamente)
+        const { data: row } = await supabaseAdmin.from('financeiro_zents').select('*').eq('id', id).single();
         if (!row) return res.status(404).send("Lançamento não encontrado.");
         
         if (row.usuario_id !== req.session.user.id && req.session.user.role !== 'admin') {
@@ -1173,8 +1173,8 @@ app.post('/api/financeiro/delete/:id', requireZents, async (req, res) => {
     try {
         const { id } = req.params;
         
-        // Autorização
-        const { data: row } = await supabaseAdmin.from('financeiro_zents').select('usuario_id, comprovante_url').eq('id', id).single();
+        // Autorização (Usamos select('*') para ser resiliente caso a coluna comprovante_url não exista fisicamente)
+        const { data: row } = await supabaseAdmin.from('financeiro_zents').select('*').eq('id', id).single();
         if (!row) return res.status(404).send("Registro não encontrado.");
         
         if (row.usuario_id !== req.session.user.id && req.session.user.role !== 'admin') {
