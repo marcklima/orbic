@@ -11,32 +11,32 @@
     <style>
         /* Variáveis de Design do Ecossistema Orbic */
         :root {
-            /* Tema Escuro Cyber Neon (Default) */
-            --primary: #00f2ff;        /* Cyber Ciano Neon Orbic */
-            --primary-light: #38bdf8;  /* Sky Blue */
-            --primary-bg: rgba(0, 242, 255, 0.08); /* Fundo ultra leve */
-            --bg-main: #080c14;        /* Deep Space Frio */
-            --text-main: #f8fafc;      /* Slate 50 */
-            --text-muted: #94a3b8;     /* Slate 400 */
-            --border-color: #1e293b;   /* Slate 800 */
-            --card-bg: #111827;        /* Surface */
-            --input-bg: #1f2937;       /* Input bg */
+            /* Tema Escuro Cyber Neon (Default) - Sóbrio e Profissional */
+            --primary: #2563EB;        /* Lindo Azul Orbic */
+            --primary-light: #3B82F6;  /* Azul mais claro */
+            --primary-bg: rgba(37, 99, 235, 0.08);
+            --bg-main: #0F172A;        /* Fundo Geral: Azul-escuro/Grafite */
+            --text-main: #FFFFFF;      /* Texto Principal: Branco */
+            --text-muted: #94A3B8;     /* Texto Secundário: Cinza claro */
+            --border-color: #334155;   /* Borda Sutil */
+            --card-bg: #1E293B;        /* Fundo dos Cards e Tabela */
+            --input-bg: #1E293B;       /* Input bg */
             
             /* Status Financeiros */
-            --income: #10b981;
-            --income-bg: rgba(16, 185, 129, 0.15);
-            --income-text: #34d399;
+            --income: #10B981;
+            --income-bg: #1E293B;      /* Fundo padrão do card */
+            --income-text: #10B981;    /* Verde Sóbrio */
             
-            --expense: #ef4444;
-            --expense-bg: rgba(239, 68, 68, 0.15);
-            --expense-text: #f87171;
+            --expense: #EF4444;
+            --expense-bg: #1E293B;     /* Fundo padrão do card */
+            --expense-text: #EF4444;   /* Vermelho Sóbrio */
             
-            --balance: #6366f1;
-            --balance-bg: rgba(99, 102, 241, 0.15);
-            --balance-text: #818cf8;
+            --balance: #3B82F6;        /* Azul Orbic para saldo */
+            --balance-bg: #1E293B;     /* Fundo padrão do card */
+            --balance-text: #3B82F6;   /* Valor do Saldo */
 
             /* Footer Customizado */
-            --footer-bg: #05070c;
+            --footer-bg: #0B0F19;
         }
 
         html[data-theme="light"] {
@@ -108,17 +108,25 @@
             padding: 24px;
             text-align: center; /* Alinhamento centralizado dos valores internos */
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
 
         .kpi-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 12px -1px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 6px 12px -1px rgba(0, 0, 0, 0.12);
+            border-color: #475569; /* Borda acende de forma sutil */
         }
 
-        .kpi-card.income { border-top: 4px solid var(--income); background-color: var(--income-bg); }
-        .kpi-card.expense { border-top: 4px solid var(--expense); background-color: var(--expense-bg); }
-        .kpi-card.balance { border-top: 4px solid var(--balance); background-color: var(--balance-bg); }
+        /* Eliminando fundos coloridos e bordas de topo agressivas no modo escuro padrão */
+        .kpi-card.income, .kpi-card.expense, .kpi-card.balance {
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Mantendo os fundos coloridos inteiros apenas no Tema Claro para melhor leitura */
+        html[data-theme="light"] .kpi-card.income { border-top: 4px solid var(--income); background-color: var(--income-bg); }
+        html[data-theme="light"] .kpi-card.expense { border-top: 4px solid var(--expense); background-color: var(--expense-bg); }
+        html[data-theme="light"] .kpi-card.balance { border-top: 4px solid var(--balance); background-color: var(--balance-bg); }
 
         .kpi-label {
             font-size: 11px;
@@ -139,20 +147,22 @@
         .kpi-card.expense .kpi-value { color: var(--expense-text); }
         .kpi-card.balance .kpi-value { color: var(--balance-text); }
 
-        /* Banner de Link para o Dashboard Técnico */
+        /* Banner de Link para o Dashboard Técnico - Elegante e Sóbrio */
         .dashboard-link-banner {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: #ffffff;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
             padding: 24px;
             border-radius: 12px;
             text-align: center;
             margin-bottom: 35px;
-            box-shadow: 0 10px 15px -3px rgba(0, 242, 255, 0.1);
-            transition: transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, border-color 0.2s ease;
         }
 
         .dashboard-link-banner:hover {
             transform: translateY(-1px);
+            border-color: #475569;
         }
 
         .dashboard-link-banner h3 {
@@ -161,31 +171,52 @@
             font-weight: 600;
             margin-bottom: 6px;
             letter-spacing: 0.5px;
+            color: var(--text-main);
         }
 
         .dashboard-link-banner p {
             font-size: 13px;
-            opacity: 0.85;
+            color: var(--text-muted);
             margin-bottom: 16px;
         }
 
+        /* Botões Secundários Unificados */
         .btn-dashboard {
-            display: inline-block;
-            background-color: #ffffff;
-            color: #0f766e;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: transparent;
+            color: #FFFFFF !important;
+            border: 1px solid #475569;
             text-decoration: none;
             padding: 10px 22px;
             border-radius: 6px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
         }
 
         .btn-dashboard:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
+            background-color: #334155;
+            border-color: #64748b;
+            transform: scale(1.02);
+            cursor: pointer;
+        }
+
+        .btn-dashboard:active {
+            transform: scale(0.98);
+        }
+
+        /* Tema claro para botões secundários */
+        html[data-theme="light"] .btn-dashboard {
+            color: #1e293b !important;
+            border-color: #cbd5e1;
+        }
+        html[data-theme="light"] .btn-dashboard:hover {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
         }
 
         /* Seção de Lançamentos */
@@ -215,26 +246,41 @@
             color: var(--text-main);
         }
 
+        /* Botão Principal (+ Novo Lançamento) */
         .btn-novo-registro {
-            background-color: var(--primary);
-            color: #080c14 !important;
+            background-color: #2563EB;
+            color: #ffffff !important;
             text-decoration: none;
-            padding: 8px 16px;
+            padding: 10px 20px;
             border-radius: 6px;
             font-size: 12px;
             font-weight: 600;
             letter-spacing: 0.3px;
-            transition: background-color 0.2s, transform 0.2s;
+            border: none;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         /* Cor de fundo do botão novo registro dinâmica */
         html[data-theme="light"] .btn-novo-registro {
+            background-color: #0f766e;
             color: #ffffff !important;
         }
 
         .btn-novo-registro:hover {
-            background-color: var(--primary-light);
-            transform: translateY(-1px);
+            background-color: #3B82F6;
+            transform: scale(1.02);
+            cursor: pointer;
+        }
+
+        html[data-theme="light"] .btn-novo-registro:hover {
+            background-color: #14b8a6;
+        }
+
+        .btn-novo-registro:active {
+            transform: scale(0.98);
         }
 
         .table-responsive {
@@ -288,8 +334,8 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        .badge-income { background-color: var(--income-bg); color: var(--income-text); }
-        .badge-expense { background-color: var(--expense-bg); color: var(--expense-text); }
+        .badge-income { background-color: var(--primary-bg); color: var(--income-text); }
+        .badge-expense { background-color: rgba(239, 68, 68, 0.08); color: var(--expense-text); }
 
         .socio-tag {
             background-color: var(--input-bg);
@@ -301,23 +347,83 @@
             border: 1px solid var(--border-color);
         }
 
-        .btn-delete {
-            background: transparent;
-            color: #ef4444;
-            border: 1px solid #fca5a5;
-            padding: 5px 10px;
+        /* Botão Editar na Tabela */
+        .btn-edit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: transparent;
+            color: #FFFFFF !important;
+            border: 1px solid #475569;
+            text-decoration: none;
+            padding: 6px 12px;
             border-radius: 4px;
-            font-weight: 600;
             font-size: 11px;
+            font-weight: 600;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-edit:hover {
+            background-color: rgba(59, 130, 246, 0.15); /* Tom de azul bem suave de fundo */
+            border-color: #3B82F6;
+            color: #3B82F6 !important;
+            transform: scale(1.02);
             cursor: pointer;
-            transition: all 0.2s;
+        }
+
+        .btn-edit:active {
+            transform: scale(0.98);
+        }
+
+        /* Tema claro para botão Editar */
+        html[data-theme="light"] .btn-edit {
+            color: #1e293b !important;
+            border-color: #cbd5e1;
+        }
+        html[data-theme="light"] .btn-edit:hover {
+            background-color: #eff6ff;
+            border-color: #2563eb;
+            color: #2563eb !important;
+        }
+
+        /* Botão Excluir na Tabela */
+        .btn-delete {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: transparent;
+            color: #EF4444 !important; /* Vermelho sóbrio */
+            border: 1px solid rgba(239, 68, 68, 0.4); /* Borda vermelha discreta */
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
         }
 
         .btn-delete:hover {
-            background-color: #ef4444;
-            color: #ffffff !important;
-            border-color: #ef4444;
+            background-color: #DC2626; /* Fundo preenche totalmente em vermelho */
+            border-color: #DC2626;
+            color: #ffffff !important; /* Texto branco */
+            transform: scale(1.02);
         }
+
+        .btn-delete:active {
+            transform: scale(0.98);
+        }
+
+        /* Tema claro para botão Deletar */
+        html[data-theme="light"] .btn-delete {
+            color: #dc2626 !important;
+            border-color: rgba(220, 38, 38, 0.3);
+        }
+        html[data-theme="light"] .btn-delete:hover {
+            background-color: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff !important;
+        }
+
 
         /* Footer Escuro Customizado */
         footer {
@@ -373,9 +479,49 @@
             }
         }
 
+        /* Garantindo cores legíveis e harmônicas para a Navbar e Menu */
+        body.upgrade-theme-scope nav {
+            background: rgba(15, 23, 42, 0.8) !important;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-color) !important;
+        }
+
+        body.upgrade-theme-scope .nav-links a,
+        body.upgrade-theme-scope .dropbtn {
+            color: #94A3B8 !important; /* Cinza claro suave */
+        }
+
+        body.upgrade-theme-scope .nav-links a:hover,
+        body.upgrade-theme-scope .dropbtn:hover {
+            color: #FFFFFF !important; /* Branco ao passar o mouse */
+        }
+
+        /* Cores no Tema Claro */
+        html[data-theme="light"] body.upgrade-theme-scope nav {
+            background: rgba(240, 244, 249, 0.8) !important;
+            border-bottom: 1px solid var(--border-color) !important;
+        }
+
+        html[data-theme="light"] body.upgrade-theme-scope .nav-links a,
+        html[data-theme="light"] body.upgrade-theme-scope .dropbtn {
+            color: #64748B !important; /* Slate 500 */
+        }
+
+        html[data-theme="light"] body.upgrade-theme-scope .nav-links a:hover,
+        html[data-theme="light"] body.upgrade-theme-scope .dropbtn:hover {
+            color: #1E293B !important; /* Slate 800 */
+        }
+
+        /* No tema escuro (padrão), forçamos o fundo do card de saldo negativo a ser o padrão, sem borda de destaque colorida no topo */
+        html:not([data-theme="light"]) .kpi-card.balance {
+            background-color: var(--card-bg) !important;
+            border-top: 1px solid var(--border-color) !important;
+        }
+
         /* ==========================================================================
            ESTILOS DE IMPRESSÃO (PDF Limpo e Otimizado)
-           ========================================================================== */
+           ========================================================================= */
         @media print {
             body { 
                 background: #ffffff !important; 
@@ -444,7 +590,7 @@
             <p>Monitore gráficos interativos de entradas, saídas, investimentos, lucros e filtros temporais.</p>
             <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
                 <a href="/financeiro/dashboard" class="btn-dashboard">📊 Dashboard Analítico</a>
-                <a href="#" class="btn-dashboard" style="background-color: transparent; border: 1.5px solid #ffffff; color: #ffffff;" onclick="window.print(); return false;">🖨️ Imprimir Relatório</a>
+                <a href="#" class="btn-dashboard" onclick="window.print(); return false;">🖨️ Imprimir Relatório</a>
             </div>
         </div>
 
@@ -504,9 +650,9 @@
                                 <td>
                                     <% if (t.usuario_id === user.id || user.role === 'admin') { %>
                                         <div style="display: flex; gap: 6px; align-items: center;">
-                                            <a href="/financeiro/editar/<%= t.id %>" class="btn-novo-registro" style="background-color: var(--balance); border-color: var(--balance); color: #ffffff !important; padding: 5px 10px; font-size: 11px; text-transform: none; border-radius: 4px; font-weight: 600;">Editar</a>
+                                            <a href="/financeiro/editar/<%= t.id %>" class="btn-edit">Editar</a>
                                             <form action="/api/financeiro/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');" style="display: inline; margin: 0;">
-                                                <button type="submit" class="btn-delete" style="padding: 5px 10px;">Excluir</button>
+                                                <button type="submit" class="btn-delete">Excluir</button>
                                             </form>
                                         </div>
                                     <% } else { %>
