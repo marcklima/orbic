@@ -155,12 +155,12 @@
             padding-right: 40px;
         }
 
-        .btn-submit {
+        .upgrade-theme-scope .btn-submit {
             width: 100%;
             height: 48px;
-            background-color: var(--primary);
+            background-color: var(--primary) !important;
             color: #ffffff !important;
-            border: none;
+            border: none !important;
             border-radius: 8px;
             font-size: 13px;
             font-weight: 700;
@@ -168,13 +168,15 @@
             letter-spacing: 0.5px;
             cursor: pointer;
             margin-top: 10px;
-            transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+            transition: all 0.2s ease;
+            box-shadow: none !important;
         }
 
-        .btn-submit:hover {
-            background-color: var(--primary-light);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+        .upgrade-theme-scope .btn-submit:hover {
+            background-color: var(--primary-light) !important;
+            color: #ffffff !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2) !important;
         }
 
         /* Footer Escuro Customizado */
@@ -243,28 +245,37 @@
             </div>
 
             <div class="form-highlight">
-                <span>Insira movimentações de caixa, aportes e despesas para atualização em tempo real.</span>
+                <span>Insira movimentações de caixa, aportes e despesas para atualização em tempo real. Para aportes de investimento dos sócios, utilize <b>Entrada</b> e a categoria de <b>Aporte de Sócio</b>.</span>
             </div>
 
             <form action="/api/financeiro" method="POST">
                 <div class="form-group">
                     <label for="tipo">Tipo de Fluxo</label>
                     <select id="tipo" name="tipo" class="input-control" required>
-                        <option value="entrada">Entrada (Receita)</option>
-                        <option value="saida">Saída (Despesa / Sangria)</option>
+                        <option value="entrada">Entrada (Receita / Aporte)</option>
+                        <option value="saida">Saída (Despesa / Custo / Investimento)</option>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label for="categoria">Categoria</label>
                     <select id="categoria" name="categoria" class="input-control" required>
-                        <option value="Vendas">Vendas / Receita</option>
-                        <option value="Despesas Mensais">Despesas Mensais</option>
-                        <option value="Semanais">Despesas Semanais</option>
-                        <option value="Esporádicas">Esporádicas</option>
-                        <option value="Desenvolvimento">Desenvolvimento</option>
-                        <option value="Serviços Terceiros">Serviços de Terceiros</option>
-                        <option value="Outros">Outros</option>
+                        <!-- Entradas -->
+                        <optgroup label="Entradas (Receitas)">
+                            <option value="Vendas">Vendas / Faturamento</option>
+                            <option value="Aporte de Capital / Investimento de Sócio">Aporte de Sócio (Aporte / Ajuda de Caixa)</option>
+                            <option value="Outras Receitas">Outras Receitas</option>
+                        </optgroup>
+                        <!-- Saídas -->
+                        <optgroup label="Saídas (Despesas / Custos)">
+                            <option value="Custos Fixos">Custos Fixos (Aluguel, Licenças, etc.)</option>
+                            <option value="Custos Variáveis">Custos Variáveis (Insumos, Taxas, etc.)</option>
+                            <option value="Investimentos da Empresa">Investimentos da Empresa (Equipamentos, R&D)</option>
+                            <option value="Despesas Mensais">Despesas Mensais</option>
+                            <option value="Despesas Semanais">Despesas Semanais</option>
+                            <option value="Serviços Terceiros">Serviços de Terceiros</option>
+                            <option value="Outros">Outros</option>
+                        </optgroup>
                     </select>
                 </div>
 

@@ -851,6 +851,28 @@ app.get('/financeiro/novo', requireZents, (req, res) => {
     res.render('upgrade/financeiro_novo');
 });
 
+app.get('/financeiro/dashboard', requireZents, async (req, res) => {
+    try {
+        const { data: transacoes, error } = await supabase
+            .from('financeiro_zents')
+            .select('*, perfis_usuarios(nome_completo)')
+            .order('data_evento', { ascending: false });
+
+        if (error) throw error;
+
+        res.render('upgrade/financeiro_dashboard', { 
+            transacoes: transacoes || [], 
+            erro: null 
+        });
+    } catch (e) {
+        console.error("Erro ao abrir dashboard:", e.message);
+        res.render('upgrade/financeiro_dashboard', { 
+            transacoes: [], 
+            erro: e.message 
+        });
+    }
+});
+
 app.post('/api/financeiro', requireZents, async (req, res) => {
     try {
         const { tipo, categoria, valor, descricao, data_evento } = req.body;

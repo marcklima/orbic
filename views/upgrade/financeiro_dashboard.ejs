@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIC | Dashboard Analítico</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/upgrade.css">
+    
+    <!-- Chart.js para visualizações dinâmicas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Variáveis do Ecossistema Orbic */
+        :root {
+            --primary: #0f766e;        /* Verde Petróleo */
+            --primary-light: #14b8a6;  /* Teal */
+            --primary-bg: #f0fdfa;     /* Fundo Ultra Leve */
+            --bg-main: #f8fafc;        /* Fundo Soft Slate */
+            --text-main: #1e293b;      /* Slate 800 */
+            --text-muted: #64748b;     /* Slate 500 */
+            --border-color: #e2e8f0;   /* Linhas Sarris */
+            --card-bg: #ffffff;
+            
+            /* Status Financeiros */
+            --income: #10b981;
+            --income-bg: #ecfdf5;
+            --expense: #ef4444;
+            --expense-bg: #fef2f2;
+            --balance: #6366f1;
+            --balance-bg: #e0e7ff;
+            --invest: #f59e0b;
+            --invest-bg: #fffbeb;
+
+            /* Footer Escuro Customizado */
+            --footer-bg: #0f172a;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Topbar sticky para navbar integrada */
+        body.upgrade-theme-scope nav {
+            position: sticky !important;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Container Principal Centralizado */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        /* Cabeçalho do Dashboard */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .header-title-area h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 6px 0;
+        }
+
+        .header-title-area p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .btn-header-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .btn-header-back:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateX(-2px);
+        }
+
+        /* Painel Superior de Filtros */
+        .card-filtros {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .filtros-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+
+        .filtros-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-reset-filters {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .btn-reset-filters:hover {
+            color: var(--primary-light);
+            text-decoration: underline;
+        }
+
+        .filtros-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .filtro-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filtro-group label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filtro-control {
+            height: 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 13px;
+            color: var(--text-main);
+            outline: none;
+            background-color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .filtro-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+        }
+
+        select.filtro-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 14px;
+            padding-right: 32px;
+        }
+
+        /* Botões rápidos de período */
+        .filtros-periodos-rapidos {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 16px;
+        }
+
+        .btn-periodo-rapido {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-periodo-rapido:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-periodo-rapido.active {
+            background-color: var(--primary-bg);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Seção centralizada de métricas (KPIs) */
+        .kpi-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-card.income { border-top: 4px solid var(--income); }
+        .kpi-card.expense { border-top: 4px solid var(--expense); }
+        .kpi-card.invest { border-top: 4px solid var(--invest); }
+        .kpi-card.balance { border-top: 4px solid var(--balance); }
+
+        .kpi-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-badge {
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 99px;
+            font-weight: 700;
+        }
+        .kpi-card.balance .kpi-badge { background-color: var(--balance-bg); color: #3730a3; }
+        .kpi-card.income .kpi-badge { background-color: var(--income-bg); color: #065f46; }
+        .kpi-card.expense .kpi-badge { background-color: var(--expense-bg); color: #991b1b; }
+        .kpi-card.invest .kpi-badge { background-color: var(--invest-bg); color: #92400e; }
+
+        .kpi-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            word-break: break-all;
+            margin: 4px 0 0 0;
+        }
+        .kpi-card.income .kpi-value { color: #065f46; }
+        .kpi-card.expense .kpi-value { color: #991b1b; }
+        .kpi-card.invest .kpi-value { color: #92400e; }
+        .kpi-card.balance .kpi-value { color: #3730a3; }
+
+        /* Grade de Gráficos */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-control {
+            height: 32px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-muted);
+            outline: none;
+            padding: 0 8px;
+            background-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .chart-body-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 280px;
+            max-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Seção Tabela Lançamentos */
+        .card-lancamentos {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+            margin-bottom: 30px;
+        }
+
+        .card-header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-main);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .data-table th {
+            border-bottom: 2px solid var(--border-color);
+            padding: 14px 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 16px;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background-color: rgba(248, 250, 252, 0.5);
+        }
+
+        /* Componentes de Status */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-income { background-color: var(--income-bg); color: #047857; }
+        .badge-expense { background-color: var(--expense-bg); color: #b91c1c; }
+
+        .socio-tag {
+            background-color: #e2e8f0;
+            color: #334155;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Paginação */
+        .table-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .pagination-info {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-pagination {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-pagination:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-pagination:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Footer Escuro */
+        footer {
+            background-color: var(--footer-bg);
+            color: #94a3b8;
+            padding: 35px 24px;
+            font-size: 13px;
+            border-top: 1px solid #1e293b;
+            margin-top: 60px;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-left span {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .footer-right a {
+            color: #94a3b8;
+            text-decoration: none;
+            margin-left: 15px;
+            transition: color 0.2s;
+        }
+
+        .footer-right a:hover {
+            color: var(--primary-light);
+        }
+
+        /* Responsividade */
+        @media (max-width: 992px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .filtros-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .kpi-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .filtros-grid {
+                grid-template-columns: 1fr;
+            }
+            .kpi-section {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .btn-header-back {
+                width: 100%;
+                justify-content: center;
+            }
+            .footer-container {
+                flex-direction: column;
+                gap: 14px;
+                text-align: center;
+            }
+            .footer-right a {
+                margin: 0 8px;
+            }
+        }
+
+        /* Impressão PDF Limpa */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            nav, .card-filtros, .btn-header-back, footer, th:last-child, td:last-child {
+                display: none !important;
+            }
+            .main-container {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .kpi-card {
+                box-shadow: none !important;
+                border: 1px solid var(--border-color) !important;
+            }
+            .chart-card {
+                box-shadow: none !important;
+                border: 1px solid var(--border-color) !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="upgrade-theme-scope">
+
+    <%- include('../partials/navbar') %>
+
+    <div class="main-container">
+
+        <!-- Cabeçalho do Dashboard -->
+        <header class="dashboard-header">
+            <div class="header-title-area">
+                <h2>Controle e Análise de Caixa</h2>
+                <p>Métricas consolidadas, análises temporais e distribuição de contas do ecossistema.</p>
+            </div>
+            <a href="/financeiro" class="btn-header-back">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Voltar ao Caixa Geral
+            </a>
+        </header>
+
+        <!-- Filtros Completos -->
+        <section class="card-filtros">
+            <div class="filtros-header">
+                <div class="filtros-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    Painel de Filtros Avançado
+                </div>
+                <button type="button" class="btn-reset-filters" id="btn-reset">Limpar Todos Filtros</button>
+            </div>
+
+            <div class="filtros-grid">
+                <div class="filtro-group">
+                    <label for="filtro-tipo">Fluxo</label>
+                    <select id="filtro-tipo" class="filtro-control">
+                        <option value="todos">Todos os Fluxos</option>
+                        <option value="entrada">Apenas Entradas (Receitas)</option>
+                        <option value="saida">Apenas Saídas (Despesas)</option>
+                    </select>
+                </div>
+
+                <div class="filtro-group">
+                    <label for="filtro-categoria">Categoria</label>
+                    <select id="filtro-categoria" class="filtro-control">
+                        <option value="todos">Todas Categorias</option>
+                        <!-- Injetado dinamicamente -->
+                    </select>
+                </div>
+
+                <div class="filtro-group">
+                    <label for="filtro-socio">Sócio Responsável</label>
+                    <select id="filtro-socio" class="filtro-control">
+                        <option value="todos">Todos os Sócios</option>
+                        <!-- Injetado dinamicamente -->
+                    </select>
+                </div>
+
+                <div class="filtro-group">
+                    <label for="filtro-busca">Pesquisa Textual</label>
+                    <input type="text" id="filtro-busca" class="filtro-control" placeholder="Busque por descrição...">
+                </div>
+
+                <div class="filtro-group">
+                    <label for="data-inicio">Data de Início</label>
+                    <input type="date" id="data-inicio" class="filtro-control">
+                </div>
+
+                <div class="filtro-group">
+                    <label for="data-fim">Data de Término</label>
+                    <input type="date" id="data-fim" class="filtro-control">
+                </div>
+            </div>
+
+            <div class="filtros-periodos-rapidos">
+                <button type="button" class="btn-periodo-rapido" data-period="7">Últimos 7 Dias</button>
+                <button type="button" class="btn-periodo-rapido" data-period="30">Últimos 30 Dias</button>
+                <button type="button" class="btn-periodo-rapido" data-period="mes">Mês Atual</button>
+                <button type="button" class="btn-periodo-rapido" data-period="semestre">Este Semestre</button>
+                <button type="button" class="btn-periodo-rapido" data-period="ano">Este Ano</button>
+                <button type="button" class="btn-periodo-rapido active" data-period="todos">Todo o Histórico</button>
+            </div>
+        </section>
+
+        <!-- KPI Grid de Métricas Financeiras -->
+        <section class="kpi-section">
+            <div class="kpi-card income">
+                <div class="kpi-label">
+                    Receitas Consolidadas
+                    <span class="kpi-badge">Entradas</span>
+                </div>
+                <div class="kpi-value" id="kpi-total-receitas">R$ 0,00</div>
+            </div>
+
+            <div class="kpi-card expense">
+                <div class="kpi-label">
+                    Custos & Despesas
+                    <span class="kpi-badge">Saídas</span>
+                </div>
+                <div class="kpi-value" id="kpi-total-despesas">R$ 0,00</div>
+            </div>
+
+            <div class="kpi-card invest">
+                <div class="kpi-label">
+                    Aportes & Investimentos
+                    <span class="kpi-badge">Investimento</span>
+                </div>
+                <div class="kpi-value" id="kpi-total-invest">R$ 0,00</div>
+            </div>
+
+            <div class="kpi-card balance">
+                <div class="kpi-label">
+                    Lucro Líquido (Saldo)
+                    <span class="kpi-badge" id="kpi-lucro-badge">Rentabilidade</span>
+                </div>
+                <div class="kpi-value" id="kpi-lucro-liquido">R$ 0,00</div>
+            </div>
+        </section>
+
+        <!-- Visualização de Gráficos Reativos -->
+        <div class="charts-grid">
+            <!-- Gráfico 1: Colunas de Fluxo Temporal -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="18" y="3" width="4" height="18" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="2" y="13" width="4" height="8" rx="1"/></svg>
+                        Fluxo de Caixa (Entradas vs Saídas)
+                    </div>
+                    <select id="chart-agrupamento" class="chart-control">
+                        <option value="diario">Agrupamento Diário</option>
+                        <option value="semanal">Agrupamento Semanal</option>
+                        <option value="mensal" selected>Agrupamento Mensal</option>
+                        <option value="semestral">Agrupamento Semestral</option>
+                        <option value="anual">Agrupamento Anual</option>
+                    </select>
+                </div>
+                <div class="chart-body-wrapper">
+                    <canvas id="canvas-barras"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico 2: Pizza de Distribuição Categorizada -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                        Composição de Contas (%)
+                    </div>
+                </div>
+                <div class="chart-body-wrapper">
+                    <canvas id="canvas-pizza"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela Dinâmica e Paginada de Lançamentos Filtrados -->
+        <section class="card-lancamentos">
+            <div class="card-header-area">
+                <div class="card-title">Lançamentos Filtrados</div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Categoria</th>
+                            <th>Descrição / Justificativa</th>
+                            <th>Sócio Responsável</th>
+                            <th style="text-align: right;">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-corpo">
+                        <!-- Preenchido via Javascript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginação -->
+            <div class="table-pagination">
+                <div class="pagination-info" id="pagination-texto">Mostrando 0 de 0 lançamentos</div>
+                <div class="pagination-buttons">
+                    <button type="button" class="btn-pagination" id="btn-prev-page" disabled>&larr; Anterior</button>
+                    <button type="button" class="btn-pagination" id="btn-next-page" disabled>Próxima &rarr;</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-left">
+                <span>ORBIC</span> &copy; 2026. Sistema de Controle Financeiro de Alta Performance.
+            </div>
+            <div class="footer-right">
+                <a href="#">Termos de Uso</a>
+                <a href="#">Políticas de Auditoria</a>
+                <a href="#">Suporte Operacional</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Injeção dos Dados Supabase do Servidor em Script do Navegador -->
+    <script>
+        const transacoesOriginais = <%- JSON.stringify(transacoes) %>;
+    </script>
+
+    <!-- Script de Processamento e Visualização -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Referências HTML
+            const filtroTipo = document.getElementById('filtro-tipo');
+            const filtroCategoria = document.getElementById('filtro-categoria');
+            const filtroSocio = document.getElementById('filtro-socio');
+            const filtroBusca = document.getElementById('filtro-busca');
+            const dataInicio = document.getElementById('data-inicio');
+            const dataFim = document.getElementById('data-fim');
+            const btnReset = document.getElementById('btn-reset');
+            const btnPeriodosRapidos = document.querySelectorAll('.btn-periodo-rapido');
+            
+            const kpiReceitas = document.getElementById('kpi-total-receitas');
+            const kpiDespesas = document.getElementById('kpi-total-despesas');
+            const kpiInvest = document.getElementById('kpi-total-invest');
+            const kpiLucro = document.getElementById('kpi-lucro-liquido');
+            const kpiLucroBadge = document.getElementById('kpi-lucro-badge');
+
+            const tabelaCorpo = document.getElementById('tabela-corpo');
+            const paginationTexto = document.getElementById('pagination-texto');
+            const btnPrevPage = document.getElementById('btn-prev-page');
+            const btnNextPage = document.getElementById('btn-next-page');
+
+            const chartAgrupamento = document.getElementById('chart-agrupamento');
+
+            // Estado Local
+            let transacoesFiltradas = [...transacoesOriginais];
+            let categoriasUnicas = new Set();
+            let sociosUnicos = new Set();
+            let currentPage = 1;
+            const itemsPerPage = 8;
+
+            // Instâncias de Gráficos (Chart.js)
+            let chartBarras = null;
+            let chartPizza = null;
+
+            // Inicializar Filtros Dropdowns
+            transacoesOriginais.forEach(t => {
+                if (t.categoria) categoriasUnicas.add(t.categoria);
+                if (t.perfis_usuarios && t.perfis_usuarios.nome_completo) {
+                    sociosUnicos.add(t.perfis_usuarios.nome_completo);
+                }
+            });
+
+            // Preencher Dropdown Categoria
+            Array.from(categoriasUnicas).sort().forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                filtroCategoria.appendChild(opt);
+            });
+
+            // Preencher Dropdown Sócios
+            Array.from(sociosUnicos).sort().forEach(soc => {
+                const opt = document.createElement('option');
+                opt.value = soc;
+                opt.textContent = soc;
+                filtroSocio.appendChild(opt);
+            });
+
+            // Event Listeners Filtros
+            filtroTipo.addEventListener('change', runFiltering);
+            filtroCategoria.addEventListener('change', runFiltering);
+            filtroSocio.addEventListener('change', runFiltering);
+            filtroBusca.addEventListener('input', runFiltering);
+            dataInicio.addEventListener('change', () => {
+                deactivateQuickPeriods();
+                runFiltering();
+            });
+            dataFim.addEventListener('change', () => {
+                deactivateQuickPeriods();
+                runFiltering();
+            });
+
+            // Eventos de Período Rápido
+            btnPeriodosRapidos.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btnPeriodosRapidos.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    applyQuickPeriod(btn.dataset.period);
+                });
+            });
+
+            // Resetar Filtros
+            btnReset.addEventListener('click', () => {
+                filtroTipo.value = 'todos';
+                filtroCategoria.value = 'todos';
+                filtroSocio.value = 'todos';
+                filtroBusca.value = '';
+                dataInicio.value = '';
+                dataFim.value = '';
+                btnPeriodosRapidos.forEach(b => b.classList.remove('active'));
+                document.querySelector('.btn-periodo-rapido[data-period="todos"]').classList.add('active');
+                runFiltering();
+            });
+
+            // Paginação Eventos
+            btnPrevPage.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                }
+            });
+
+            btnNextPage.addEventListener('click', () => {
+                const maxPage = Math.ceil(transacoesFiltradas.length / itemsPerPage);
+                if (currentPage < maxPage) {
+                    currentPage++;
+                    renderTable();
+                }
+            });
+
+            // Mudar Agrupamento do Gráfico de Barras
+            chartAgrupamento.addEventListener('change', renderCharts);
+
+            // Algoritmo de Filtro Rápido
+            function applyQuickPeriod(period) {
+                const today = new Date();
+                let start = null;
+                let end = new Date(); // Hoje
+
+                if (period === '7') {
+                    start = new Date();
+                    start.setDate(today.getDate() - 7);
+                } else if (period === '30') {
+                    start = new Date();
+                    start.setDate(today.getDate() - 30);
+                } else if (period === 'mes') {
+                    start = new Date(today.getFullYear(), today.getMonth(), 1);
+                } else if (period === 'semestre') {
+                    // Semestre Atual
+                    const currentMonth = today.getMonth();
+                    const semStartMonth = currentMonth < 6 ? 0 : 6;
+                    start = new Date(today.getFullYear(), semStartMonth, 1);
+                } else if (period === 'ano') {
+                    start = new Date(today.getFullYear(), 0, 1);
+                }
+
+                if (start) {
+                    // Ajustar fusos para inputs date
+                    dataInicio.value = start.toISOString().split('T')[0];
+                    dataFim.value = end.toISOString().split('T')[0];
+                } else {
+                    dataInicio.value = '';
+                    dataFim.value = '';
+                }
+
+                runFiltering();
+            }
+
+            function deactivateQuickPeriods() {
+                btnPeriodosRapidos.forEach(b => b.classList.remove('active'));
+            }
+
+            // Mecanismo Principal de Filtros e Recálculo
+            function runFiltering() {
+                const tipo = filtroTipo.value;
+                const categoria = filtroCategoria.value;
+                const socio = filtroSocio.value;
+                const busca = filtroBusca.value.toLowerCase().trim();
+                const dInicio = dataInicio.value ? new Date(dataInicio.value) : null;
+                const dFim = dataFim.value ? new Date(dataFim.value) : null;
+
+                // Definir os limites corretos para comparação de data sem distorção de timezone
+                if (dInicio) dInicio.setHours(0, 0, 0, 0);
+                if (dFim) dFim.setHours(23, 59, 59, 999);
+
+                transacoesFiltradas = transacoesOriginais.filter(t => {
+                    // 1. Tipo
+                    if (tipo !== 'todos' && t.tipo !== tipo) return false;
+
+                    // 2. Categoria
+                    if (categoria !== 'todos' && t.categoria !== categoria) return false;
+
+                    // 3. Sócio
+                    if (socio !== 'todos') {
+                        const sNome = t.perfis_usuarios ? t.perfis_usuarios.nome_completo : '';
+                        if (sNome !== socio) return false;
+                    }
+
+                    // 4. Busca
+                    if (busca) {
+                        const sNome = t.perfis_usuarios ? t.perfis_usuarios.nome_completo.toLowerCase() : '';
+                        const sDesc = t.descricao ? t.descricao.toLowerCase() : '';
+                        const sCat = t.categoria ? t.categoria.toLowerCase() : '';
+                        if (!sNome.includes(busca) && !sDesc.includes(busca) && !sCat.includes(busca)) return false;
+                    }
+
+                    // 5. Datas
+                    if (dInicio || dFim) {
+                        const tData = new Date(t.data_evento);
+                        // Limpar horas para comparação
+                        tData.setHours(12, 0, 0, 0); 
+                        if (dInicio && tData < dInicio) return false;
+                        if (dFim && tData > dFim) return false;
+                    }
+
+                    return true;
+                });
+
+                currentPage = 1; // Volta para a primeira página
+                calculateKPIs();
+                renderCharts();
+                renderTable();
+            }
+
+            // Recálculo de KPIs
+            function calculateKPIs() {
+                let totalReceitasVal = 0;
+                let totalDespesasVal = 0; // Despesas / Custos sem Investimentos
+                let totalInvestimentosVal = 0;
+
+                transacoesFiltradas.forEach(t => {
+                    const val = Number(t.valor);
+                    if (t.tipo === 'entrada') {
+                        totalReceitasVal += val;
+                    } else if (t.tipo === 'saida') {
+                        // Classificação de Investimentos (Sócio ou da empresa)
+                        if (t.categoria.includes('Investimento') || t.categoria.includes('Investimentos')) {
+                            totalInvestimentosVal += val;
+                        } else {
+                            totalDespesasVal += val;
+                        }
+                    }
+                });
+
+                const totalSaidasVal = totalDespesasVal + totalInvestimentosVal;
+                const saldoVal = totalReceitasVal - totalSaidasVal;
+
+                // Margem / Rentabilidade %
+                let margem = 0;
+                if (totalReceitasVal > 0) {
+                    margem = (saldoVal / totalReceitasVal) * 100;
+                }
+
+                // Render KPIs
+                kpiReceitas.textContent = 'R$ ' + totalReceitasVal.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                kpiDespesas.textContent = 'R$ ' + totalDespesasVal.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                kpiInvest.textContent = 'R$ ' + totalInvestimentosVal.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                
+                kpiLucro.textContent = 'R$ ' + saldoVal.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                kpiLucroBadge.textContent = margem.toFixed(1) + '% de Margem';
+                
+                // Cores dinâmicas para o KPI de Lucro
+                const cardLucro = kpiLucro.closest('.kpi-card');
+                if (saldoVal < 0) {
+                    cardLucro.style.borderTopColor = 'var(--expense)';
+                    kpiLucro.style.color = '#991b1b';
+                    kpiLucroBadge.style.backgroundColor = 'var(--expense-bg)';
+                    kpiLucroBadge.style.color = '#991b1b';
+                } else {
+                    cardLucro.style.borderTopColor = 'var(--balance)';
+                    kpiLucro.style.color = '#3730a3';
+                    kpiLucroBadge.style.backgroundColor = 'var(--balance-bg)';
+                    kpiLucroBadge.style.color = '#3730a3';
+                }
+            }
+
+            // Gráficos (Chart.js)
+            function renderCharts() {
+                renderBarrasChart();
+                renderPizzaChart();
+            }
+
+            function renderBarrasChart() {
+                const ctx = document.getElementById('canvas-barras').getContext('2d');
+                const agrupamento = chartAgrupamento.value;
+
+                // Agrupador Dinâmico
+                const agrupado = {};
+
+                transacoesFiltradas.forEach(t => {
+                    const data = new Date(t.data_evento);
+                    let chave = '';
+
+                    const ano = data.getUTCFullYear();
+                    const mes = String(data.getUTCMonth() + 1).padStart(2, '0');
+                    const dia = String(data.getUTCDate()).padStart(2, '0');
+
+                    if (agrupamento === 'diario') {
+                        chave = `${dia}/${mes}/${ano}`;
+                    } else if (agrupamento === 'semanal') {
+                        // Acha o início da semana (Domingo)
+                        const copy = new Date(data);
+                        const diaSemana = copy.getUTCDay();
+                        copy.setUTCDate(copy.getUTCDate() - diaSemana);
+                        const d = String(copy.getUTCDate()).padStart(2, '0');
+                        const m = String(copy.getUTCMonth() + 1).padStart(2, '0');
+                        chave = `Sem. ${d}/${m}`;
+                    } else if (agrupamento === 'mensal') {
+                        const mesesNome = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                        chave = `${mesesNome[data.getUTCMonth()]} ${ano}`;
+                    } else if (agrupamento === 'semestral') {
+                        const sem = data.getUTCMonth() < 6 ? '1º Sem' : '2º Sem';
+                        chave = `${sem} ${ano}`;
+                    } else if (agrupamento === 'anual') {
+                        chave = `${ano}`;
+                    }
+
+                    if (!agrupado[chave]) {
+                        agrupado[chave] = { entrada: 0, saida: 0 };
+                    }
+
+                    if (t.tipo === 'entrada') {
+                        agrupado[chave].entrada += Number(t.valor);
+                    } else {
+                        agrupado[chave].saida += Number(t.valor);
+                    }
+                });
+
+                // Ordenar chaves
+                // Para simplificar, se for mensal ou anual, mantemos a ordem cronológica invertida ou normalizada
+                const chavesOrdenadas = Object.keys(agrupado).reverse(); // Como as transações já vêm ordenadas desc, revertemos para cronológico normal!
+                
+                const dataEntradas = [];
+                const dataSaidas = [];
+
+                chavesOrdenadas.forEach(c => {
+                    dataEntradas.push(agrupado[c].entrada);
+                    dataSaidas.push(agrupado[c].saida);
+                });
+
+                if (chartBarras) chartBarras.destroy();
+
+                chartBarras = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chavesOrdenadas,
+                        datasets: [
+                            {
+                                label: 'Entradas (Faturamento/Aportes)',
+                                data: dataEntradas,
+                                backgroundColor: '#10b981',
+                                borderRadius: 4,
+                                borderSkipped: false
+                            },
+                            {
+                                label: 'Saídas (Custos/Despesas)',
+                                data: dataSaidas,
+                                backgroundColor: '#ef4444',
+                                borderRadius: 4,
+                                borderSkipped: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    font: { family: 'Inter', size: 11, weight: '500' },
+                                    usePointStyle: true,
+                                    pointStyle: 'rectRounded'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleFont: { family: 'Space Grotesk', weight: '700' },
+                                bodyFont: { family: 'Inter' },
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) label += ': ';
+                                        if (context.raw !== null) {
+                                            label += 'R$ ' + context.raw.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { family: 'Inter', size: 10 } }
+                            },
+                            y: {
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    font: { family: 'Inter', size: 10 },
+                                    callback: function(value) {
+                                        return 'R$ ' + value.toLocaleString('pt-BR', {maximumFractionDigits: 0});
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderPizzaChart() {
+                const ctx = document.getElementById('canvas-pizza').getContext('2d');
+
+                // Agrupamento por Categorias
+                const categorias = {};
+                transacoesFiltradas.forEach(t => {
+                    const cat = t.categoria || 'Sem Categoria';
+                    if (!categorias[cat]) categorias[cat] = 0;
+                    categorias[cat] += Number(t.valor);
+                });
+
+                const labels = Object.keys(categorias);
+                const values = Object.values(categorias);
+
+                if (chartPizza) chartPizza.destroy();
+
+                if (labels.length === 0) {
+                    // Sem dados
+                    chartPizza = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Sem dados'],
+                            datasets: [{
+                                data: [1],
+                                backgroundColor: ['#e2e8f0']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                    return;
+                }
+
+                // Paleta de Cores HSL Premium
+                const colors = [
+                    '#0f766e', // Verde Petróleo
+                    '#14b8a6', // Teal
+                    '#6366f1', // Indigo
+                    '#10b981', // Emerald
+                    '#f59e0b', // Amber
+                    '#ef4444', // Red
+                    '#8b5cf6', // Violet
+                    '#ec4899', // Pink
+                    '#3b82f6', // Blue
+                    '#64748b'  // Slate
+                ];
+
+                chartPizza = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: colors.slice(0, labels.length),
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    font: { family: 'Inter', size: 10, weight: '500' },
+                                    boxWidth: 12,
+                                    usePointStyle: true
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleFont: { family: 'Space Grotesk', weight: '700' },
+                                bodyFont: { family: 'Inter' },
+                                callbacks: {
+                                    label: function(context) {
+                                        const value = context.raw || 0;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const pct = ((value / total) * 100).toFixed(1);
+                                        return `${context.label}: R$ ${value.toLocaleString('pt-BR', {minimumFractionDigits: 2})} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Tabela Reativa de Dados
+            function renderTable() {
+                tabelaCorpo.innerHTML = '';
+
+                if (transacoesFiltradas.length === 0) {
+                    tabelaCorpo.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                Nenhuma transação localizada com os filtros definidos.
+                            </td>
+                        </tr>
+                    `;
+                    paginationTexto.textContent = 'Mostrando 0 de 0 lançamentos';
+                    btnPrevPage.disabled = true;
+                    btnNextPage.disabled = true;
+                    return;
+                }
+
+                const maxPage = Math.ceil(transacoesFiltradas.length / itemsPerPage);
+                if (currentPage > maxPage) currentPage = maxPage;
+
+                const startIdx = (currentPage - 1) * itemsPerPage;
+                const endIdx = Math.min(startIdx + itemsPerPage, transacoesFiltradas.length);
+                const pageData = transacoesFiltradas.slice(startIdx, endIdx);
+
+                pageData.forEach(t => {
+                    const tr = document.createElement('tr');
+                    
+                    // Trata data utc
+                    const dataStr = new Date(t.data_evento).toLocaleDateString('pt-BR', {timeZone: 'UTC'});
+                    const tipoLabel = t.tipo === 'entrada' ? 'Entrada' : 'Saída';
+                    const badgeClass = t.tipo === 'entrada' ? 'badge-income' : 'badge-expense';
+                    const socioNome = t.perfis_usuarios ? t.perfis_usuarios.nome_completo : 'Desconhecido';
+                    
+                    const valorNum = Number(t.valor);
+                    const valorStr = (t.tipo === 'saida' ? '- ' : '') + 'R$ ' + valorNum.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                    const colorStyle = t.tipo === 'entrada' ? 'color: #047857; font-weight: 600;' : 'color: #b91c1c; font-weight: 600;';
+
+                    tr.innerHTML = `
+                        <td>${dataStr}</td>
+                        <td><span class="badge ${badgeClass}">${tipoLabel}</span></td>
+                        <td>${t.categoria}</td>
+                        <td>${t.descricao}</td>
+                        <td><span class="socio-tag">${socioNome}</span></td>
+                        <td style="text-align: right; ${colorStyle}">${valorStr}</td>
+                    `;
+                    tabelaCorpo.appendChild(tr);
+                });
+
+                // Paginação Textos e Estado
+                paginationTexto.textContent = `Mostrando ${startIdx + 1}-${endIdx} de ${transacoesFiltradas.length} lançamentos`;
+                btnPrevPage.disabled = currentPage === 1;
+                btnNextPage.disabled = currentPage === maxPage;
+            }
+
+            // Inicialização Inicial
+            runFiltering();
+        });
+    </script>
+</body>
+</html>
