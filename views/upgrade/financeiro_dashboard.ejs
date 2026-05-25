@@ -748,6 +748,15 @@
                 </div>
 
                 <div class="filtro-group">
+                    <label for="filtro-escopo">Escopo Temporal (Projeções)</label>
+                    <select id="filtro-escopo" class="filtro-control">
+                        <option value="real" selected>Apenas Realizados (Passado/Presente)</option>
+                        <option value="todos">Todos (Realizados + Projeções)</option>
+                        <option value="futuro">Apenas Projeções Futuras (Agendados)</option>
+                    </select>
+                </div>
+
+                <div class="filtro-group">
                     <label for="filtro-busca">Pesquisa Textual</label>
                     <input type="text" id="filtro-busca" class="filtro-control" placeholder="Busque por descrição...">
                 </div>
@@ -910,6 +919,7 @@
             const filtroTipo = document.getElementById('filtro-tipo');
             const filtroCategoria = document.getElementById('filtro-categoria');
             const filtroSocio = document.getElementById('filtro-socio');
+            const filtroEscopo = document.getElementById('filtro-escopo');
             const filtroBusca = document.getElementById('filtro-busca');
             const dataInicio = document.getElementById('data-inicio');
             const dataFim = document.getElementById('data-fim');
@@ -968,6 +978,7 @@
             filtroTipo.addEventListener('change', runFiltering);
             filtroCategoria.addEventListener('change', runFiltering);
             filtroSocio.addEventListener('change', runFiltering);
+            filtroEscopo.addEventListener('change', runFiltering);
             filtroBusca.addEventListener('input', runFiltering);
             dataInicio.addEventListener('change', () => {
                 deactivateQuickPeriods();
@@ -992,6 +1003,7 @@
                 filtroTipo.value = 'todos';
                 filtroCategoria.value = 'todos';
                 filtroSocio.value = 'todos';
+                filtroEscopo.value = 'real';
                 filtroBusca.value = '';
                 dataInicio.value = '';
                 dataFim.value = '';
@@ -1087,12 +1099,21 @@
                 const busca = filtroBusca.value.toLowerCase().trim();
                 const dInicio = dataInicio.value ? new Date(dataInicio.value) : null;
                 const dFim = dataFim.value ? new Date(dataFim.value) : null;
+                const escopo = filtroEscopo.value;
 
                 // Definir os limites corretos para comparação de data sem distorção de timezone
                 if (dInicio) dInicio.setHours(0, 0, 0, 0);
                 if (dFim) dFim.setHours(23, 59, 59, 999);
 
+                const todayStr = new Date().toISOString().split('T')[0];
+
                 transacoesFiltradas = transacoesOriginais.filter(t => {
+                    const tDateStr = new Date(t.data_evento).toISOString().split('T')[0];
+
+                    // Filtro de Escopo Temporal
+                    if (escopo === 'real' && tDateStr > todayStr) return false;
+                    if (escopo === 'futuro' && tDateStr <= todayStr) return false;
+
                     // 1. Tipo
                     if (tipo !== 'todos' && t.tipo !== tipo) return false;
 
@@ -1455,8 +1476,19 @@
                 pageData.forEach(t => {
                     const tr = document.createElement('tr');
                     
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    const isFuture = new Date(t.data_evento).toISOString().split('T')[0] > todayStr;
+                    
+                    if (isFuture) {
+                        tr.style.opacity = '0.65';
+                    }
+
                     // Trata data utc
-                    const dataStr = new Date(t.data_evento).toLocaleDateString('pt-BR', {timeZone: 'UTC'});
+                    let dataStr = new Date(t.data_evento).toLocaleDateString('pt-BR', {timeZone: 'UTC'});
+                    if (isFuture) {
+                        dataStr += ' <span class="badge" style="background-color: var(--primary-bg); color: var(--primary); font-size: 8px; border: 1px solid var(--primary-light); margin-left: 4px;">Futuro</span>';
+                    }
+                    
                     const tipoLabel = t.tipo === 'entrada' ? 'Entrada' : 'Saída';
                     const badgeClass = t.tipo === 'entrada' ? 'badge-income' : 'badge-expense';
                     const socioNome = t.perfis_usuarios ? t.perfis_usuarios.nome_completo : 'Desconhecido';
@@ -1464,6 +1496,8 @@
                     const valorNum = Number(t.valor);
                     const valorStr = (t.tipo === 'saida' ? '- ' : '') + 'R$ ' + valorNum.toLocaleString('pt-BR', {minimumFractionDigits: 2});
                     const colorStyle = t.tipo === 'entrada' ? 'color: #047857; font-weight: 600;' : 'color: #b91c1c; font-weight: 600;';
+
+                    const descContent = (t.recorrente ? '<span title="Lançamento Recorrente (Replicado)" style="color: var(--primary); margin-right: 6px; cursor: help;">🔄</span>' : '') + t.descricao;
 
                     const comprovanteCol = t.comprovante_url ? `
                         <td style="text-align: center;">
@@ -1489,7 +1523,7 @@
                         <td>${dataStr}</td>
                         <td><span class="badge ${badgeClass}">${tipoLabel}</span></td>
                         <td>${t.categoria}</td>
-                        <td>${t.descricao}</td>
+                        <td>${descContent}</td>
                         <td><span class="socio-tag">${socioNome}</span></td>
                         <td style="text-align: right; ${colorStyle}">${valorStr}</td>
                         ${comprovanteCol}

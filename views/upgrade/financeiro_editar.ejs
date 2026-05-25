@@ -305,6 +305,22 @@
             </div>
 
             <form action="/api/financeiro/editar/<%= transacao.id %>" method="POST" enctype="multipart/form-data">
+                <% if (transacao.recorrente) { %>
+                    <div class="form-highlight" style="background-color: rgba(99, 102, 241, 0.1); border-left: 4px solid var(--balance); margin-bottom: 24px; border-radius: 0 8px 8px 0; padding: 12px 16px;">
+                        <span style="color: var(--balance-text); font-weight: 600; font-size: 12px;">🔄 Lançamento Recorrente Detectado</span>
+                        <p style="font-size: 11px; color: var(--text-muted); margin: 6px 0 0 0; line-height: 1.4;">Este lançamento foi gerado automaticamente por uma recorrência ativa. Você pode optar por corrigir apenas este lançamento pontual ou atualizar a recorrência inteira (alterando o valor e dados de todas as despesas futuras sem afetar o histórico passado).</p>
+                    </div>
+
+                    <div class="form-group" style="background-color: var(--primary-bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 25px;">
+                        <label style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Escopo de Alteração</label>
+                        <input type="hidden" name="recorrencia_id" value="<%= transacao.recorrencia_id %>">
+                        <select name="recorrencia_opcao" class="input-control" style="margin-top: 6px;">
+                            <option value="unica" selected>Apenas este lançamento específico (Preservar Histórico)</option>
+                            <option value="futuras">Este lançamento e todos os lançamentos futuros desta recorrência</option>
+                        </select>
+                    </div>
+                <% } %>
+
                 <div class="form-group">
                     <label for="tipo">Tipo de Fluxo</label>
                     <select id="tipo" name="tipo" class="input-control" required>

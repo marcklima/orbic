@@ -333,6 +333,25 @@
                     <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Tamanho máximo: 10MB. Aceita PNG, JPG, JPEG e PDF.</span>
                 </div>
 
+                <!-- Configuração de Recorrência -->
+                <div class="form-group" style="background-color: var(--primary-bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 15px; margin-bottom: 25px;">
+                    <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="recorrente_toggle" name="recorrente" value="true" style="width: auto !important; height: auto !important; cursor: pointer; accent-color: var(--primary);">
+                        <label for="recorrente_toggle" style="margin-bottom: 0; cursor: pointer; font-size: 12px; color: var(--text-main); font-weight: 600; text-transform: none; letter-spacing: normal;">🔄 Lançamento Recorrente (Replicação Automática)</label>
+                    </div>
+                    
+                    <div id="recorrencia_campos" style="display: none; margin-top: 14px; border-top: 1px dashed var(--border-color); padding-top: 14px;">
+                        <label for="frequencia" style="font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Frequência de Repetição</label>
+                        <select id="frequencia" name="frequencia" class="input-control">
+                            <option value="mensal" selected>Mensal (Todo mês na mesma data)</option>
+                            <option value="semanal">Semanal (Toda semana)</option>
+                            <option value="anual">Anual (Uma vez por ano)</option>
+                            <option value="fixa">Fixa (Custo Fixo Mensal por prazo indeterminado)</option>
+                        </select>
+                        <span style="font-size: 11px; color: var(--text-muted); margin-top: 8px; display: block;">As parcelas seguintes serão geradas automaticamente na agenda de lançamentos pelos próximos 12 meses.</span>
+                    </div>
+                </div>
+
                 <button type="submit" class="btn-submit">+ Confirmar Lançamento</button>
             </form>
         </div>
@@ -390,6 +409,15 @@
 
             tipoSelect.addEventListener('change', updateCategories);
             updateCategories();
+
+            // Toggle Campos de Recorrência
+            const recorrenteToggle = document.getElementById('recorrente_toggle');
+            const recorrenciaCampos = document.getElementById('recorrencia_campos');
+            if (recorrenteToggle && recorrenciaCampos) {
+                recorrenteToggle.addEventListener('change', () => {
+                    recorrenciaCampos.style.display = recorrenteToggle.checked ? 'block' : 'none';
+                });
+            }
         });
     </script>
 </body>

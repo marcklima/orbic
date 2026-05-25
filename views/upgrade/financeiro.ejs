@@ -96,7 +96,7 @@
         /* Seção Centralizada de Valores (KPIs) */
         .kpi-section {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 20px;
             margin-bottom: 30px;
         }
@@ -557,31 +557,54 @@
     <%- include('../partials/navbar') %>
 
     <% 
-        let totalEntradas = 0;
-        let totalSaidas = 0;
+        const todayStr = new Date().toISOString().split('T')[0];
+        
+        let totalEntradasReal = 0;
+        let totalSaidasReal = 0;
+        let totalEntradasFuturo = 0;
+        let totalSaidasFuturo = 0;
         
         transacoes.forEach(t => {
-            if (t.tipo === 'entrada') totalEntradas += Number(t.valor);
-            if (t.tipo === 'saida') totalSaidas += Number(t.valor);
+            const val = Number(t.valor);
+            const dateStr = new Date(t.data_evento).toISOString().split('T')[0];
+            
+            if (dateStr <= todayStr) {
+                if (t.tipo === 'entrada') totalEntradasReal += val;
+                if (t.tipo === 'saida') totalSaidasReal += val;
+            } else {
+                if (t.tipo === 'entrada') totalEntradasFuturo += val;
+                if (t.tipo === 'saida') totalSaidasFuturo += val;
+            }
         });
 
-        let saldo = totalEntradas - totalSaidas;
+        let saldoReal = totalEntradasReal - totalSaidasReal;
+        let saldoProjetado = (totalEntradasReal + totalEntradasFuturo) - (totalSaidasReal + totalSaidasFuturo);
     %>
 
     <div class="main-container">
 
+        <!-- Div para Toast de Alerta Dinâmico -->
+        <div id="recorrencia-alert" class="form-highlight" style="display: none; background-color: rgba(16, 185, 129, 0.1); border-left-color: var(--income); margin-bottom: 24px; text-align: left;">
+            <span id="recorrencia-alert-title" style="color: var(--income-text); font-weight: 600;">Ação Realizada</span>
+            <p id="recorrencia-alert-desc" style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;"></p>
+        </div>
+
         <section class="kpi-section">
             <div class="kpi-card income">
                 <div class="kpi-label">Entradas (Mês Atual)</div>
-                <div class="kpi-value">R$ <%= totalEntradas.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
+                <div class="kpi-value">R$ <%= totalEntradasReal.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
             </div>
             <div class="kpi-card expense">
                 <div class="kpi-label">Saídas (Mês Atual)</div>
-                <div class="kpi-value">R$ <%= totalSaidas.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
+                <div class="kpi-value">R$ <%= totalSaidasReal.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
             </div>
-            <div class="kpi-card balance" style="<%= saldo < 0 ? 'border-top-color: var(--expense); background-color: var(--expense-bg);' : '' %>">
+            <div class="kpi-card balance" style="<%= saldoReal < 0 ? 'border-top-color: var(--expense); background-color: var(--expense-bg);' : '' %>">
                 <div class="kpi-label">Saldo Atual em Caixa</div>
-                <div class="kpi-value" style="<%= saldo < 0 ? 'color: var(--expense-text);' : 'color: var(--balance-text);' %>">R$ <%= saldo.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
+                <div class="kpi-value" style="<%= saldoReal < 0 ? 'color: var(--expense-text);' : 'color: var(--balance-text);' %>">R$ <%= saldoReal.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
+            </div>
+            <div class="kpi-card balance" style="border-top-color: var(--primary); background-color: var(--primary-bg);">
+                <div class="kpi-label">Saldo Projetado (12m)</div>
+                <div class="kpi-value" style="color: var(--primary-light);">R$ <%= saldoProjetado.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
             </div>
         </section>
 
@@ -597,7 +620,14 @@
         <section class="card-lancamentos">
             <div class="card-header-area">
                 <div class="card-title">Últimas Movimentações Registradas</div>
-                <a href="/financeiro/novo" class="btn-novo-registro">+ Novo Lançamento</a>
+                
+                <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 8px; background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <input type="checkbox" id="toggle-futuras" style="width: auto !important; height: auto !important; cursor: pointer; accent-color: var(--primary);">
+                        <label for="toggle-futuras" style="margin-bottom: 0; font-size: 11px; font-weight: 700; color: var(--text-main); cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;">🔮 Incluir Lançamentos Futuros</label>
+                    </div>
+                    <a href="/financeiro/novo" class="btn-novo-registro">+ Novo Lançamento</a>
+                </div>
             </div>
 
             <div class="table-responsive">
@@ -620,16 +650,28 @@
                                 <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">Nenhuma transação registrada.</td>
                             </tr>
                         <% } %>
-                        <% transacoes.forEach(t => { %>
-                            <tr>
-                                <td><%= new Date(t.data_evento).toLocaleDateString('pt-BR', {timeZone: 'UTC'}) %></td>
+                        <% transacoes.forEach(t => { 
+                            const isFuture = new Date(t.data_evento).toISOString().split('T')[0] > todayStr;
+                        %>
+                            <tr class="transaction-row" data-futura="<%= isFuture ? 'true' : 'false' %>" style="<%= isFuture ? 'opacity: 0.65; display: none;' : '' %>">
+                                <td>
+                                    <%= new Date(t.data_evento).toLocaleDateString('pt-BR', {timeZone: 'UTC'}) %>
+                                    <% if (isFuture) { %>
+                                        <span class="badge badge-income" style="background-color: var(--primary-bg); color: var(--primary); margin-left: 6px; font-size: 9px; border: 1px solid var(--primary-light);">Futuro</span>
+                                    <% } %>
+                                </td>
                                 <td>
                                     <span class="badge <%= t.tipo === 'entrada' ? 'badge-income' : 'badge-expense' %>">
                                         <%= t.tipo === 'entrada' ? 'Entrada' : 'Saída' %>
                                     </span>
                                 </td>
                                 <td><%= t.categoria %></td>
-                                <td><%= t.descricao %></td>
+                                <td>
+                                    <% if (t.recorrente) { %>
+                                        <span title="Lançamento Recorrente (Replicado)" style="color: var(--primary); margin-right: 6px; font-size: 13px; cursor: help;">🔄</span>
+                                    <% } %>
+                                    <%= t.descricao %>
+                                </td>
                                 <td>
                                     <span class="socio-tag">
                                         <%= t.perfis_usuarios ? t.perfis_usuarios.nome_completo : 'Desconhecido' %>
@@ -649,11 +691,16 @@
                                 </td>
                                 <td>
                                     <% if (t.usuario_id === user.id || user.role === 'admin') { %>
-                                        <div style="display: flex; gap: 6px; align-items: center;">
+                                        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
                                             <a href="/financeiro/editar/<%= t.id %>" class="btn-edit">Editar</a>
                                             <form action="/api/financeiro/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');" style="display: inline; margin: 0;">
                                                 <button type="submit" class="btn-delete">Excluir</button>
                                             </form>
+                                            <% if (t.recorrente && t.recorrencia_id) { %>
+                                                <form action="/api/financeiro/recorrencias/delete/<%= t.recorrencia_id %>" method="POST" onsubmit="return confirm('Tem certeza que deseja CANCELAR ESTA RECORRÊNCIA? Todas as parcelas futuras geradas por ela serão removidas, mas o histórico passado será preservado.');" style="display: inline; margin: 0;">
+                                                    <button type="submit" class="btn-delete" style="border-color: rgba(99, 102, 241, 0.4); color: var(--balance-text) !important; background-color: transparent;">Cancelar Recorrência</button>
+                                                </form>
+                                            <% } %>
                                         </div>
                                     <% } else { %>
                                         <span style="font-size: 0.8rem; color: var(--text-muted);">Visualização</span>
@@ -683,5 +730,61 @@
 
     <!-- Script Global para Animações e Auxiliares -->
     <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mostrar/Ocultar despesas futuras
+            const toggleFuturas = document.getElementById('toggle-futuras');
+            const rows = document.querySelectorAll('.transaction-row');
+            
+            if (toggleFuturas) {
+                toggleFuturas.addEventListener('change', () => {
+                    const showFuturas = toggleFuturas.checked;
+                    rows.forEach(row => {
+                        if (row.dataset.futura === 'true') {
+                            row.style.display = showFuturas ? '' : 'none';
+                        }
+                    });
+                });
+            }
+
+            // Exibir toast do status de URL parameters (Toasts dinâmicos e premium)
+            const params = new URLSearchParams(window.location.search);
+            const alertDiv = document.getElementById('recorrencia-alert');
+            const alertTitle = document.getElementById('recorrencia-alert-title');
+            const alertDesc = document.getElementById('recorrencia-alert-desc');
+            
+            if (alertDiv && params.toString()) {
+                if (params.get('deleted_recorrencia') === 'true') {
+                    alertDiv.style.display = 'block';
+                    alertDiv.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                    alertDiv.style.borderLeftColor = 'var(--expense)';
+                    alertTitle.textContent = '🔄 Recorrência Cancelada';
+                    alertTitle.style.color = 'var(--expense-text)';
+                    alertDesc.textContent = 'A recorrência foi desativada e todas as suas despesas futuras agendadas foram excluídas com sucesso.';
+                } else if (params.get('success') === 'true') {
+                    alertDiv.style.display = 'block';
+                    alertTitle.textContent = '✅ Lançamento Realizado';
+                    alertDesc.textContent = 'O lançamento financeiro foi gravado e processado com sucesso.';
+                } else if (params.get('updated') === 'true') {
+                    alertDiv.style.display = 'block';
+                    alertTitle.textContent = '📝 Alterações Salvas';
+                    alertDesc.textContent = 'O lançamento financeiro correspondente foi atualizado.';
+                } else if (params.get('deleted') === 'true') {
+                    alertDiv.style.display = 'block';
+                    alertDiv.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                    alertDiv.style.borderLeftColor = 'var(--expense)';
+                    alertTitle.textContent = '🗑️ Lançamento Removido';
+                    alertTitle.style.color = 'var(--expense-text)';
+                    alertDesc.textContent = 'A transação individual selecionada foi excluída do fluxo de caixa.';
+                }
+                
+                // Limpa os parâmetros de URL após 4 segundos para manter a URL limpa
+                setTimeout(() => {
+                    const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+                    window.history.pushState({path: cleanUrl}, '', cleanUrl);
+                }, 4000);
+            }
+        });
+    </script>
 </body>
 </html>

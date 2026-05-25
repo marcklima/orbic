@@ -947,20 +947,196 @@ const getActiveCategories = async () => {
     }
 };
 
+// Mecanismo de Fallback para Recorrências Financeiras
+const fallbackRecorrenciasPath = path.join(__dirname, 'public', 'uploads', 'financeiro_recorrencias.json');
+const recorrenciasMappingPath = path.join(__dirname, 'public', 'uploads', 'recorrencias_mapping.json');
+
+const getFallbackRecorrencias = () => {
+    if (!fs.existsSync(fallbackRecorrenciasPath)) {
+        return [];
+    }
+    try {
+        return JSON.parse(fs.readFileSync(fallbackRecorrenciasPath, 'utf8'));
+    } catch (e) {
+        return [];
+    }
+};
+
+const saveFallbackRecorrencia = (rec) => {
+    const recs = getFallbackRecorrencias();
+    const idx = recs.findIndex(r => r.id === rec.id);
+    if (idx >= 0) {
+        recs[idx] = rec;
+    } else {
+        recs.push(rec);
+    }
+    fs.writeFileSync(fallbackRecorrenciasPath, JSON.stringify(recs, null, 2));
+};
+
+const getRecorrenciaMappings = () => {
+    if (!fs.existsSync(recorrenciasMappingPath)) {
+        return {};
+    }
+    try {
+        return JSON.parse(fs.readFileSync(recorrenciasMappingPath, 'utf8'));
+    } catch (e) {
+        return {};
+    }
+};
+
+const saveRecorrenciaMapping = (transacaoId, recorrenciaId) => {
+    const mappings = getRecorrenciaMappings();
+    mappings[transacaoId] = recorrenciaId;
+    fs.writeFileSync(recorrenciasMappingPath, JSON.stringify(mappings, null, 2));
+};
+
+const getActiveRecorrencias = async () => {
+    try {
+        const { data, error } = await supabaseAdmin
+            .from('financeiro_recorrencias')
+            .select('*')
+            .eq('ativo', true);
+        if (error || !data) {
+            throw new Error(error ? error.message : "Sem dados no banco");
+        }
+        return data;
+    } catch (err) {
+        return getFallbackRecorrencias().filter(r => r.ativo !== false);
+    }
+};
+
+// Algoritmo de Replicação Automática de Recorrências
+const syncRecurrentTransactions = async (userId) => {
+    try {
+        const activeRecs = await getActiveRecorrencias();
+        if (activeRecs.length === 0) return;
+
+        let transacoes = [];
+        try {
+            const { data, error } = await supabaseAdmin
+                .from('financeiro_zents')
+                .select('*');
+            if (!error && data) {
+                transacoes = data;
+            }
+        } catch (e) {
+            console.error("Erro ao buscar transacoes para sync:", e.message);
+        }
+
+        const localMappings = getRecorrenciaMappings();
+        const today = new Date();
+        const twelveMonthsLater = new Date();
+        twelveMonthsLater.setMonth(today.getMonth() + 12);
+
+        for (const rec of activeRecs) {
+            const startDate = new Date(rec.data_inicio);
+            let occurrenceDate = new Date(startDate);
+            
+            while (occurrenceDate <= twelveMonthsLater) {
+                const dateStr = occurrenceDate.toISOString().split('T')[0];
+                
+                const exists = transacoes.some(t => {
+                    const tDate = new Date(t.data_evento).toISOString().split('T')[0];
+                    const matchesRecId = (t.recorrencia_id === rec.id || localMappings[t.id] === rec.id);
+                    const matchesFallback = !t.recorrencia_id && !localMappings[t.id] && 
+                        t.categoria === rec.categoria && 
+                        t.tipo === rec.tipo && 
+                        t.descricao === (rec.descricao.includes('[Recorrente]') ? rec.descricao : `${rec.descricao} [Recorrente]`);
+                    
+                    return tDate === dateStr && (matchesRecId || matchesFallback);
+                });
+
+                if (!exists) {
+                    const payload = {
+                        usuario_id: userId || rec.usuario_id,
+                        tipo: rec.tipo,
+                        categoria: rec.categoria,
+                        valor: Number(rec.valor),
+                        descricao: rec.descricao.includes('[Recorrente]') ? rec.descricao : `${rec.descricao} [Recorrente]`,
+                        data_evento: dateStr,
+                        recorrente: true,
+                        recorrencia_id: rec.id
+                    };
+
+                    if (rec.comprovante_url) {
+                        payload.comprovante_url = rec.comprovante_url;
+                    }
+
+                    try {
+                        const { data: inserted, error: insError } = await supabaseAdmin
+                            .from('financeiro_zents')
+                            .insert([payload])
+                            .select();
+
+                        if (insError) {
+                            if (insError.message && (insError.message.includes('recorrente') || insError.message.includes('recorrencia_id') || insError.code === '42703')) {
+                                const cleanPayload = { ...payload };
+                                delete cleanPayload.recorrente;
+                                delete cleanPayload.recorrencia_id;
+                                if (cleanPayload.comprovante_url) {
+                                    delete cleanPayload.comprovante_url;
+                                }
+
+                                const { data: retryData, error: retryError } = await supabaseAdmin
+                                    .from('financeiro_zents')
+                                    .insert([cleanPayload])
+                                    .select();
+
+                                if (retryError) throw retryError;
+
+                                if (retryData && retryData[0]) {
+                                    const newId = retryData[0].id;
+                                    saveRecorrenciaMapping(newId, rec.id);
+                                    if (rec.comprovante_url) {
+                                        saveComprovanteMapping(newId, rec.comprovante_url);
+                                    }
+                                }
+                            } else {
+                                throw insError;
+                            }
+                        } else if (inserted && inserted[0]) {
+                            saveRecorrenciaMapping(inserted[0].id, rec.id);
+                        }
+                    } catch (e) {
+                        console.error("Erro ao inserir transação gerada por recorrência:", e.message);
+                    }
+                }
+
+                if (rec.frequencia === 'semanal') {
+                    occurrenceDate.setDate(occurrenceDate.getDate() + 7);
+                } else if (rec.frequencia === 'mensal' || rec.frequencia === 'fixa') {
+                    occurrenceDate.setMonth(occurrenceDate.getMonth() + 1);
+                } else if (rec.frequencia === 'anual') {
+                    occurrenceDate.setFullYear(occurrenceDate.getFullYear() + 1);
+                } else {
+                    break;
+                }
+            }
+        }
+    } catch (e) {
+        console.error("Erro no sync de recorrencias:", e.message);
+    }
+};
+
 // ==================== ROTAS PRINCIPAIS FINANCEIRO ====================
 
 // Rota Caixa Geral
 app.get('/financeiro', requireZents, async (req, res) => {
     try {
+        await syncRecurrentTransactions(req.session.user.id);
+
         const { data: transacoes, error } = await supabaseAdmin
             .from('financeiro_zents')
             .select('*, perfis_usuarios(nome_completo)')
             .order('data_evento', { ascending: false });
 
         const mappings = getComprovanteMappings();
+        const recMappings = getRecorrenciaMappings();
         const transacoesComComprovante = (transacoes || []).map(t => ({
             ...t,
-            comprovante_url: t.comprovante_url || mappings[t.id] || null
+            comprovante_url: t.comprovante_url || mappings[t.id] || null,
+            recorrente: t.recorrente || !!recMappings[t.id] || false,
+            recorrencia_id: t.recorrencia_id || recMappings[t.id] || null
         }));
 
         res.render('upgrade/financeiro', { 
@@ -985,6 +1161,8 @@ app.get('/financeiro/novo', requireZents, async (req, res) => {
 // Rota Dashboard Financeiro
 app.get('/financeiro/dashboard', requireZents, async (req, res) => {
     try {
+        await syncRecurrentTransactions(req.session.user.id);
+
         const { data: transacoes, error } = await supabaseAdmin
             .from('financeiro_zents')
             .select('*, perfis_usuarios(nome_completo)')
@@ -993,9 +1171,12 @@ app.get('/financeiro/dashboard', requireZents, async (req, res) => {
         if (error) throw error;
 
         const mappings = getComprovanteMappings();
+        const recMappings = getRecorrenciaMappings();
         const transacoesComComprovante = (transacoes || []).map(t => ({
             ...t,
-            comprovante_url: t.comprovante_url || mappings[t.id] || null
+            comprovante_url: t.comprovante_url || mappings[t.id] || null,
+            recorrente: t.recorrente || !!recMappings[t.id] || false,
+            recorrencia_id: t.recorrencia_id || recMappings[t.id] || null
         }));
 
         res.render('upgrade/financeiro_dashboard', { 
@@ -1014,12 +1195,55 @@ app.get('/financeiro/dashboard', requireZents, async (req, res) => {
 // Rota POST: Salvar Novo Lançamento
 app.post('/api/financeiro', requireZents, uploadComprovante.single('comprovante'), async (req, res) => {
     try {
-        const { tipo, categoria, valor, descricao, data_evento } = req.body;
+        const { tipo, categoria, valor, descricao, data_evento, recorrente, frequencia } = req.body;
         let val = valor.replace(/\./g, '').replace(',', '.');
         val = parseFloat(val);
 
         let finalComprovanteUrl = req.file ? '/uploads/comprovantes/' + req.file.filename : null;
 
+        // Se for um lançamento recorrente, salvamos o template de recorrência
+        if (recorrente === 'true') {
+            const recPayload = {
+                usuario_id: req.session.user.id,
+                tipo,
+                categoria,
+                valor: val,
+                descricao,
+                frequencia,
+                data_inicio: data_evento,
+                ativo: true
+            };
+            if (finalComprovanteUrl) {
+                recPayload.comprovante_url = finalComprovanteUrl;
+            }
+
+            let generatedRecId = null;
+            try {
+                const { data: recData, error: recError } = await supabaseAdmin
+                    .from('financeiro_recorrencias')
+                    .insert([recPayload])
+                    .select();
+                
+                if (recError) throw recError;
+                if (recData && recData[0]) {
+                    generatedRecId = recData[0].id;
+                }
+            } catch (dbErr) {
+                const newId = 'rec-' + Date.now() + '-' + Math.round(Math.random() * 1e9);
+                recPayload.id = newId;
+                saveFallbackRecorrencia(recPayload);
+                generatedRecId = newId;
+            }
+
+            // Roda replicação automática imediatamente
+            if (generatedRecId) {
+                await syncRecurrentTransactions(req.session.user.id);
+            }
+            
+            return res.redirect('/financeiro?success=true');
+        }
+
+        // Lançamento avulso normal
         const payload = {
             usuario_id: req.session.user.id,
             tipo,
@@ -1040,7 +1264,6 @@ app.post('/api/financeiro', requireZents, uploadComprovante.single('comprovante'
             .select();
 
         if (error) {
-            // Caso dê erro de coluna inexistente no banco físico do Supabase, fazemos o fallback local
             if (error.message && (error.message.includes('comprovante_url') || error.code === '42703')) {
                 delete payload.comprovante_url;
                 const { data: retryData, error: retryError } = await supabaseAdmin
@@ -1083,6 +1306,11 @@ app.get('/financeiro/editar/:id', requireZents, async (req, res) => {
         const mappings = getComprovanteMappings();
         transacao.comprovante_url = transacao.comprovante_url || mappings[id] || null;
 
+        // Merge recorrência
+        const recMappings = getRecorrenciaMappings();
+        transacao.recorrente = transacao.recorrente || !!recMappings[id] || false;
+        transacao.recorrencia_id = transacao.recorrencia_id || recMappings[id] || null;
+
         const categorias = await getActiveCategories();
         res.render('upgrade/financeiro_editar', { transacao, categorias });
     } catch (e) {
@@ -1094,7 +1322,7 @@ app.get('/financeiro/editar/:id', requireZents, async (req, res) => {
 app.post('/api/financeiro/editar/:id', requireZents, uploadComprovante.single('comprovante'), async (req, res) => {
     try {
         const { id } = req.params;
-        const { tipo, categoria, valor, descricao, data_evento } = req.body;
+        const { tipo, categoria, valor, descricao, data_evento, recorrencia_opcao, recorrencia_id } = req.body;
         let val = valor.replace(/\./g, '').replace(',', '.');
         val = parseFloat(val);
 
@@ -1108,6 +1336,99 @@ app.post('/api/financeiro/editar/:id', requireZents, uploadComprovante.single('c
 
         let finalComprovanteUrl = req.file ? '/uploads/comprovantes/' + req.file.filename : null;
 
+        // Se o usuário selecionou atualizar esta e as futuras recorrências
+        const isRecurrent = recorrencia_id && recorrencia_id !== 'null' && recorrencia_id !== 'undefined';
+        if (isRecurrent && recorrencia_opcao === 'futuras') {
+            // 1. Atualizar o template da recorrência
+            let recUpdated = false;
+            const recPayload = {
+                tipo,
+                categoria,
+                valor: val,
+                descricao
+            };
+            if (finalComprovanteUrl) {
+                recPayload.comprovante_url = finalComprovanteUrl;
+            }
+
+            try {
+                const { error: recErr } = await supabaseAdmin
+                    .from('financeiro_recorrencias')
+                    .update(recPayload)
+                    .eq('id', recorrencia_id);
+                if (!recErr) recUpdated = true;
+            } catch (e) {}
+
+            if (!recUpdated) {
+                const recs = getFallbackRecorrencias();
+                const rec = recs.find(r => r.id === recorrencia_id);
+                if (rec) {
+                    rec.tipo = tipo;
+                    rec.categoria = categoria;
+                    rec.valor = val;
+                    rec.descricao = descricao;
+                    if (finalComprovanteUrl) {
+                        rec.comprovante_url = finalComprovanteUrl;
+                    }
+                    saveFallbackRecorrencia(rec);
+                }
+            }
+
+            // 2. Atualizar todos os lançamentos FUTUROS vinculados a esta recorrência (data_evento > hoje)
+            const todayStr = new Date().toISOString().split('T')[0];
+            try {
+                const { data: transacoes, error: fetchErr } = await supabaseAdmin
+                    .from('financeiro_zents')
+                    .select('*');
+                
+                if (!fetchErr && transacoes) {
+                    const recMappings = getRecorrenciaMappings();
+                    const futureTrans = transacoes.filter(t => {
+                        const isMatch = (t.recorrencia_id === recorrencia_id || recMappings[t.id] === recorrencia_id);
+                        const isFuture = t.data_evento > todayStr;
+                        return isMatch && isFuture;
+                    });
+
+                    for (const t of futureTrans) {
+                        const updatePayload = {
+                            tipo,
+                            categoria,
+                            valor: val,
+                            descricao: t.descricao.includes('[Recorrente]') ? t.descricao : `${t.descricao} [Recorrente]`
+                        };
+                        if (finalComprovanteUrl) {
+                            updatePayload.comprovante_url = finalComprovanteUrl;
+                        }
+
+                        try {
+                            const { error: updErr } = await supabaseAdmin
+                                .from('financeiro_zents')
+                                .update(updatePayload)
+                                .eq('id', t.id);
+
+                            if (updErr) {
+                                if (updErr.message && (updErr.message.includes('comprovante_url') || updErr.code === '42703')) {
+                                    delete updatePayload.comprovante_url;
+                                    await supabaseAdmin
+                                        .from('financeiro_zents')
+                                        .update(updatePayload)
+                                        .eq('id', t.id);
+                                    if (finalComprovanteUrl) {
+                                        saveComprovanteMapping(t.id, finalComprovanteUrl);
+                                    }
+                                }
+                            }
+                        } catch (err) {
+                            console.error("Erro ao atualizar transacao futura:", err.message);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Erro ao carregar transações futuras:", e.message);
+            }
+        }
+
+        // Lançamento avulso normal ou edição de instância única
         const payload = {
             tipo,
             categoria,
@@ -1121,7 +1442,6 @@ app.post('/api/financeiro/editar/:id', requireZents, uploadComprovante.single('c
 
         if (finalComprovanteUrl) {
             payload.comprovante_url = finalComprovanteUrl;
-            // Se tinha comprovante antigo local, deleta o arquivo antigo
             if (oldComprovanteUrl && oldComprovanteUrl.startsWith('/uploads/comprovantes/')) {
                 const oldPath = path.join(__dirname, 'public', oldComprovanteUrl);
                 if (fs.existsSync(oldPath)) {
@@ -1136,7 +1456,6 @@ app.post('/api/financeiro/editar/:id', requireZents, uploadComprovante.single('c
             .eq('id', id);
 
         if (error) {
-            // Se houver erro de coluna inexistente no update
             if (error.message && (error.message.includes('comprovante_url') || error.code === '42703')) {
                 delete payload.comprovante_url;
                 const { error: retryError } = await supabaseAdmin
@@ -1153,7 +1472,6 @@ app.post('/api/financeiro/editar/:id', requireZents, uploadComprovante.single('c
                 throw error;
             }
         } else {
-            // Caso atualize no Supabase e a coluna exista, mas tivermos no mapping local, limpa o mapping
             if (finalComprovanteUrl && mappings[id]) {
                 const map = getComprovanteMappings();
                 delete map[id];
@@ -1165,6 +1483,61 @@ app.post('/api/financeiro/editar/:id', requireZents, uploadComprovante.single('c
     } catch (e) {
         console.error("Erro ao editar lançamento:", e.message);
         res.status(500).send("Erro ao editar transação: " + e.message);
+    }
+});
+
+// Rota POST: Cancelar/Deletar Recorrência Inteira e suas Despesas Futuras
+app.post('/api/financeiro/recorrencias/delete/:id', requireZents, async (req, res) => {
+    try {
+        const { id } = req.params;
+        
+        // 1. Desativar a recorrência (no Supabase ou local)
+        let recUpdated = false;
+        try {
+            const { error } = await supabaseAdmin
+                .from('financeiro_recorrencias')
+                .update({ ativo: false })
+                .eq('id', id);
+            if (!error) recUpdated = true;
+        } catch (e) {}
+
+        if (!recUpdated) {
+            const recs = getFallbackRecorrencias();
+            const rec = recs.find(r => r.id === id);
+            if (rec) {
+                rec.ativo = false;
+                saveFallbackRecorrencia(rec);
+            }
+        }
+
+        // 2. Deletar despesas futuras geradas por esta recorrência (data_evento > hoje)
+        const todayStr = new Date().toISOString().split('T')[0];
+        try {
+            const { data: transacoes, error } = await supabaseAdmin
+                .from('financeiro_zents')
+                .select('*');
+            
+            if (!error && transacoes) {
+                const recMappings = getRecorrenciaMappings();
+                const futureTrans = transacoes.filter(t => {
+                    const isMatch = (t.recorrencia_id === id || recMappings[t.id] === id);
+                    const isFuture = t.data_evento > todayStr;
+                    return isMatch && isFuture;
+                });
+
+                for (const t of futureTrans) {
+                    await supabaseAdmin.from('financeiro_zents').delete().eq('id', t.id);
+                    deleteComprovanteMapping(t.id);
+                }
+            }
+        } catch (e) {
+            console.error("Erro ao remover lançamentos futuros ao deletar recorrência:", e.message);
+        }
+
+        res.redirect('/financeiro?deleted_recorrencia=true');
+    } catch (e) {
+        console.error("Erro ao cancelar recorrência:", e.message);
+        res.status(500).send("Erro ao cancelar recorrência: " + e.message);
     }
 });
 
