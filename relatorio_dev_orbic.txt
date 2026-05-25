@@ -10,7 +10,7 @@
 - Como iniciar: Digite `n8n` no prompt de comando do Windows.
 
 ## BANCO DE DADOS (SUPABASE)
-- Conta/Perfil no Navegador: bainautec@gmail.com
+- Conta/Perfil no Navegador: bainautec@gmail.com (Entrada também associada ao login social do perfil GitHub de marcklima@gmail.com)
 - Nome do Projeto no Supabase: orbic intelect teo
 - Host (URL): https://ukpkzjidelestigniyni.supabase.co
 - ID / Senha do Banco: [OCULTADO POR SEGURANÇA]
