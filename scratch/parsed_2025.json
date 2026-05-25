@@ -1,0 +1,716 @@
+[
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTADOR",
+    "valor": 200,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "COWORKING",
+    "valor": 99,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "ABERTURA ME",
+    "valor": 125,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "ABERTURA ME",
+    "valor": 125,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTRATO (abertura empresa)",
+    "valor": 100,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTRATO (abertura empresa)",
+    "valor": 100,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "REGISTRO DE MARCA",
+    "valor": 200,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "REGISTRO DE MARCA",
+    "valor": 200,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "SEFAZ",
+    "valor": 260,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "OPEN AI",
+    "valor": 30.38,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CHIP 85 999248361",
+    "valor": 18.89,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "Z API",
+    "valor": 99.99,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "N8N",
+    "valor": 161.21,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "AJUDA BANCO DE DADOS",
+    "valor": 70,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "AJUSTE INTEGRAÇÃO N8N BANCO - RODRIGO",
+    "valor": 1000,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "AJUSTE INTEGRAÇÃO N8N BANCO - RODRIGO",
+    "valor": 600,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "v0 INTEGRACAO",
+    "valor": 121.56,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "TOKEN",
+    "valor": 148.5,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "ELDER - SERGIPE DESENVOLVEDOR",
+    "valor": 2250,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "ELDER - SERGIPE DESENVOLVEDOR",
+    "valor": 2250,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "SERGIO - SOFTWARE",
+    "valor": 750,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "SERGIO - SOFTWARE",
+    "valor": 750,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "SERGIO - SOFTWARE",
+    "valor": 750,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "SERGIO - SOFTWARE",
+    "valor": 750,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "SERGIO - SOFTWARE",
+    "valor": 750,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "PROFESSOR JOAO PEDRO",
+    "valor": 900,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "PROFESSOR JOAO PEDRO",
+    "valor": 900,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "PROFESSOR JOAO PEDRO",
+    "valor": 900,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "PROFESSOR JOAO PEDRO",
+    "valor": 900,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CRACHAS",
+    "valor": 110,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CUSTOS DO EVENTO STS (60,00 PRA CADA / ANDERSON, ROSY E AKILA)",
+    "valor": 180,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CONTRATO SOCIAL RETIRADA (NAT, PEDRO E TAMIRES",
+    "valor": 250,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "BANCO DE DADOS",
+    "valor": 64.99,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "DOMINIO",
+    "valor": 40,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "ADVOGADO",
+    "valor": 200,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "ADVOGADO",
+    "valor": 200,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "TROCA CNPJ (CNAE)",
+    "valor": 250,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "MARCELO (VPS)",
+    "valor": 54.99,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "MARCELO (VPS)",
+    "valor": 89.99,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "MARCELO (SINGLE WEB HOSTING)",
+    "valor": 29.99,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "MARCELO (SINGLE WEB HOSTING)",
+    "valor": 29.99,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "MARCELO (ZENTS BLOG) HOSPEDAGEM ANUAL",
+    "valor": 287.88,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "MARCELO (HORIZON EXPLORER)",
+    "valor": 58.99,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "MARCELO (ZENTS.COM.BR)",
+    "valor": 0.99,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "VPS - TODOS",
+    "valor": 89.99,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "saida",
+    "descricao": "CELULAR ZENTS",
+    "valor": 30,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 413.15,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 487.42,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 416.58,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 149.8,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 80.8,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 299.8,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 389.8,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 411.8,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 407.8,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita AKILA",
+    "valor": 395.8,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 413.15,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 487.42,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 416.58,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 149.8,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 80.8,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 299.8,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 389.8,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 411.8,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 407.8,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ANDERSON",
+    "valor": 395.8,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 413.15,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 487.42,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 416.58,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 149.8,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 80.8,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 299.8,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 389.8,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 411.8,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 407.8,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita FÁBIO",
+    "valor": 395.8,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 413.15,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 487.42,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 416.58,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 149.8,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 398.67,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 388.78,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 445.78,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 501.79,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 407.8,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita MARCELO",
+    "valor": 395.8,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita NATALIA",
+    "valor": 413.15,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita NATALIA",
+    "valor": 487.42,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita NATALIA",
+    "valor": 416.58,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita PEDRO",
+    "valor": 413.15,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 413.16,
+    "data_evento": "2025-03-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 487.42,
+    "data_evento": "2025-04-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 416.58,
+    "data_evento": "2025-05-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 149.8,
+    "data_evento": "2025-06-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 80.8,
+    "data_evento": "2025-07-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 299.8,
+    "data_evento": "2025-08-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 389.8,
+    "data_evento": "2025-09-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 411.8,
+    "data_evento": "2025-10-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 407.8,
+    "data_evento": "2025-11-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita ROSY",
+    "valor": 395.8,
+    "data_evento": "2025-12-01"
+  },
+  {
+    "tipo": "entrada",
+    "descricao": "Receita TAMIRES",
+    "valor": 413.15,
+    "data_evento": "2025-03-01"
+  }
+]
