@@ -520,34 +520,106 @@
         }
 
         /* ==========================================================================
+           ORDENAÇÃO DE COLUNAS
+           ========================================================================= */
+        .sortable-header {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .sortable-header:hover {
+            background-color: var(--border-color) !important;
+            color: var(--primary) !important;
+        }
+        .sortable-header::after {
+            content: ' ↕';
+            font-size: 11px;
+            color: var(--text-muted);
+            opacity: 0.4;
+            margin-left: 6px;
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+        .sortable-header.sort-asc::after {
+            content: ' ▲';
+            opacity: 1;
+            color: var(--primary);
+        }
+        .sortable-header.sort-desc::after {
+            content: ' ▼';
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        .print-only-header {
+            display: none;
+        }
+
+        /* ==========================================================================
            ESTILOS DE IMPRESSÃO (PDF Limpo e Otimizado)
            ========================================================================= */
         @media print {
-            body { 
+            .print-only-header {
+                display: block !important;
+            }
+            body, html { 
                 background: #ffffff !important; 
                 color: #000000 !important; 
+                font-family: Arial, sans-serif !important;
             }
-            nav, .dashboard-link-banner, .btn-novo-registro, .btn-delete, footer, th:last-child, td:last-child { 
+            /* Esconder elementos desnecessários na impressão */
+            nav, 
+            .navbar, 
+            header,
+            .navbar-orbic, 
+            .dashboard-link-banner, 
+            .kpi-section,
+            .card-header-area, 
+            .btn-edit, 
+            .btn-delete, 
+            .btn-novo-registro, 
+            footer, 
+            td:last-child, 
+            th:last-child { 
                 display: none !important; 
             }
             .main-container { 
                 max-width: 100% !important; 
                 margin: 0 !important; 
                 padding: 0 !important; 
+                box-shadow: none !important;
             }
             .card-lancamentos { 
                 border: none !important; 
                 box-shadow: none !important; 
                 padding: 0 !important; 
+                margin: 0 !important;
             }
-            .kpi-card { 
-                box-shadow: none !important; 
-                border: 1px solid var(--border-color) !important; 
+            .table-responsive {
+                overflow: visible !important;
+                border: none !important;
+            }
+            .data-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            .data-table th, .data-table td {
+                border: 1px solid #dddddd !important;
+                padding: 10px !important;
+                font-size: 11px !important;
+                color: #000000 !important;
             }
             .badge {
-                border: 1px solid #000000 !important;
+                border: none !important;
                 background: transparent !important;
                 color: #000000 !important;
+                padding: 0 !important;
+            }
+            /* Mostrar todas as linhas na impressão */
+            .transaction-row {
+                display: table-row !important;
+                opacity: 1 !important;
             }
         }
     </style>
@@ -601,6 +673,31 @@
 
     <div class="main-container">
 
+        <!-- Header exclusivo para impressão em PDF -->
+        <div class="print-only-header">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000000; padding-bottom: 10px; margin-bottom: 20px;">
+                <div>
+                    <h1 style="margin: 0; font-family: Arial, sans-serif; font-size: 24px; font-weight: bold; color: #000000;">ORBIC SYSTEM</h1>
+                    <p style="margin: 4px 0 0 0; font-family: Arial, sans-serif; font-size: 11px; color: #555555;">Relatório Gerencial de Fluxo de Caixa — Emitido em: <%= new Date().toLocaleDateString('pt-BR') %></p>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-family: Arial, sans-serif; font-size: 10px; color: #555555; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Saldo Atual</span>
+                    <h2 style="margin: 2px 0 0 0; font-family: Arial, sans-serif; font-size: 20px; font-weight: bold; color: #000000;">R$ <%= saldoReal.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></h2>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 40px; margin-bottom: 25px; background-color: #f8fafc; padding: 12px 18px; border-radius: 6px; border: 1px solid #e2e8f0; font-family: Arial, sans-serif;">
+                <div>
+                    <span style="font-size: 11px; color: #555555; text-transform: uppercase;">Total de Entradas:</span>
+                    <strong style="color: #000000; font-size: 12px; margin-left: 5px;">R$ <%= totalEntradasReal.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: #555555; text-transform: uppercase;">Total de Saídas:</span>
+                    <strong style="color: #000000; font-size: 12px; margin-left: 5px;">R$ <%= totalSaidasReal.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></strong>
+                </div>
+            </div>
+        </div>
+
         <!-- Div para Toast de Alerta Dinâmico -->
         <div id="recorrencia-alert" class="form-highlight" style="display: none; background-color: rgba(16, 185, 129, 0.1); border-left-color: var(--income); margin-bottom: 24px; text-align: left;">
             <span id="recorrencia-alert-title" style="color: var(--income-text); font-weight: 600;">Ação Realizada</span>
@@ -652,12 +749,12 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Data Competência</th>
-                            <th>Tipo</th>
-                            <th>Categoria</th>
-                            <th>Descrição / Justificativa</th>
-                            <th>Sócio Responsável</th>
-                            <th>Valor</th>
+                            <th onclick="sortTable(0)" class="sortable-header">Data Competência</th>
+                            <th onclick="sortTable(1)" class="sortable-header">Tipo</th>
+                            <th onclick="sortTable(2)" class="sortable-header">Categoria</th>
+                            <th onclick="sortTable(3)" class="sortable-header">Descrição / Justificativa</th>
+                            <th onclick="sortTable(4)" class="sortable-header">Sócio Responsável</th>
+                            <th onclick="sortTable(5)" class="sortable-header">Valor</th>
                             <th style="text-align: center;">Comprovante</th>
                             <th>Ações</th>
                         </tr>
@@ -803,6 +900,75 @@
                 }, 4000);
             }
         });
+
+        // ==========================================================================
+        // SISTEMA DE ORDENAÇÃO DE COLUNAS CLIENT-SIDE (Altamente Responsivo)
+        // ==========================================================================
+        let currentSortCol = -1;
+        let isAsc = true;
+
+        function sortTable(colIndex) {
+            const table = document.querySelector('.data-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('.transaction-row'));
+            
+            if (rows.length === 0) return;
+
+            if (currentSortCol === colIndex) {
+                isAsc = !isAsc;
+            } else {
+                currentSortCol = colIndex;
+                isAsc = true;
+            }
+
+            const headers = table.querySelectorAll('thead th');
+            headers.forEach(h => {
+                h.classList.remove('sort-asc', 'sort-desc');
+            });
+
+            const currentHeader = headers[colIndex];
+            if (currentHeader) {
+                currentHeader.classList.add(isAsc ? 'sort-asc' : 'sort-desc');
+            }
+
+            rows.sort((rowA, rowB) => {
+                const cellA = rowA.cells[colIndex].textContent.trim();
+                const cellB = rowB.cells[colIndex].textContent.trim();
+
+                if (colIndex === 0) {
+                    const dateA = parseDate(cellA);
+                    const dateB = parseDate(cellB);
+                    return isAsc ? dateA - dateB : dateB - dateA;
+                }
+
+                if (colIndex === 5) {
+                    const valA = parseCurrency(cellA);
+                    const valB = parseCurrency(cellB);
+                    return isAsc ? valA - valB : valB - valA;
+                }
+
+                return isAsc 
+                    ? cellA.localeCompare(cellB, 'pt-BR') 
+                    : cellB.localeCompare(cellA, 'pt-BR');
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        function parseDate(text) {
+            const match = text.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+            if (match) {
+                return new Date(match[3], match[2] - 1, match[1]);
+            }
+            return new Date(0);
+        }
+
+        function parseCurrency(text) {
+            const isNegative = text.includes('-');
+            const cleanText = text.replace(/[^\d,]/g, '').replace(',', '.');
+            const value = parseFloat(cleanText) || 0;
+            return isNegative ? -value : value;
+        }
     </script>
 </body>
 </html>
