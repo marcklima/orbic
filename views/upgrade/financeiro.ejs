@@ -558,19 +558,37 @@
 
     <% 
         const todayStr = new Date().toISOString().split('T')[0];
+        const todayParts = todayStr.split('-');
+        const currentYear = parseInt(todayParts[0], 10);
+        const currentMonth = parseInt(todayParts[1], 10) - 1; // 0-11
         
         let totalEntradasReal = 0;
         let totalSaidasReal = 0;
+        let totalEntradasMes = 0;
+        let totalSaidasMes = 0;
         let totalEntradasFuturo = 0;
         let totalSaidasFuturo = 0;
         
         transacoes.forEach(t => {
             const val = Number(t.valor);
             const dateStr = new Date(t.data_evento).toISOString().split('T')[0];
+            const parts = dateStr.split('-');
+            const tYear = parseInt(parts[0], 10);
+            const tMonth = parseInt(parts[1], 10) - 1;
             
             if (dateStr <= todayStr) {
-                if (t.tipo === 'entrada') totalEntradasReal += val;
-                if (t.tipo === 'saida') totalSaidasReal += val;
+                if (t.tipo === 'entrada') {
+                    totalEntradasReal += val;
+                    if (tYear === currentYear && tMonth === currentMonth) {
+                        totalEntradasMes += val;
+                    }
+                }
+                if (t.tipo === 'saida') {
+                    totalSaidasReal += val;
+                    if (tYear === currentYear && tMonth === currentMonth) {
+                        totalSaidasMes += val;
+                    }
+                }
             } else {
                 if (t.tipo === 'entrada') totalEntradasFuturo += val;
                 if (t.tipo === 'saida') totalSaidasFuturo += val;
@@ -592,11 +610,11 @@
         <section class="kpi-section">
             <div class="kpi-card income">
                 <div class="kpi-label">Entradas (Mês Atual)</div>
-                <div class="kpi-value">R$ <%= totalEntradasReal.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
+                <div class="kpi-value">R$ <%= totalEntradasMes.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
             </div>
             <div class="kpi-card expense">
                 <div class="kpi-label">Saídas (Mês Atual)</div>
-                <div class="kpi-value">R$ <%= totalSaidasReal.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
+                <div class="kpi-value">R$ <%= totalSaidasMes.toLocaleString('pt-BR', {minimumFractionDigits: 2}) %></div>
             </div>
             <div class="kpi-card balance" style="<%= saldoReal < 0 ? 'border-top-color: var(--expense); background-color: var(--expense-bg);' : '' %>">
                 <div class="kpi-label">Saldo Atual em Caixa</div>

@@ -1,0 +1,256 @@
+const fs = require('fs');
+
+const USUARIO_ID = "ed8a42ee-ccf4-4f56-af9c-75562049d83b";
+
+function getCategoriaSaida(descricao) {
+    const desc = descricao.toLowerCase();
+    if (desc.includes('contador') || desc.includes('advogado') || desc.includes('rodrigo') || desc.includes('professor') || desc.includes('demege') || desc.includes('ajuda') || desc.includes('desenvolvedor') || desc.includes('dev') || desc.includes('software') || desc.includes('sergio')) {
+        return 'Serviços de Terceiros';
+    }
+    if (desc.includes('coworking') || desc.includes('openai') || desc.includes('z api') || desc.includes('n8n') || desc.includes('banco de dados') || desc.includes('chip') || desc.includes('celular')) {
+        return 'Custos Fixos (Aluguel, Licenças, etc.)';
+    }
+    if (desc.includes('abertura me') || desc.includes('contrato') || desc.includes('registro') || desc.includes('marca') || desc.includes('cnpj')) {
+        return 'Investimentos da Empresa (Equipamentos, R&D)';
+    }
+    return 'Outros';
+}
+
+const rawTransactions = [
+  // Março 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Abertura ME', valor: 125.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Contrato (Abertura Empresa)', valor: 100.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Registro de Marca', valor: 200.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'SEFAZ', valor: 260.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'OpenAI', valor: 30.38, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Chip 85 999248361', valor: 18.89, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Z API', valor: 99.99, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'N8N', valor: 161.21, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Ajuda Banco de Dados', valor: 70.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Ajuste Integração N8N Banco - Rodrigo', valor: 1000.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Ajuste Integração N8N Banco - Rodrigo (Lançamento II)', valor: 600.00, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'v0 Integração', valor: 121.56, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Token', valor: 148.50, data_evento: '2025-03-01' },
+  { tipo: 'saida', descricao: 'Custos do Evento STS', valor: 180.00, data_evento: '2025-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 413.15, data_evento: '2025-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 413.15, data_evento: '2025-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 413.15, data_evento: '2025-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 413.15, data_evento: '2025-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Natalia', valor: 413.15, data_evento: '2025-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Pedro', valor: 413.15, data_evento: '2025-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 413.16, data_evento: '2025-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Tamires', valor: 413.15, data_evento: '2025-03-01' },
+
+  // Abril 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-04-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-04-01' },
+  { tipo: 'saida', descricao: 'Abertura ME', valor: 125.00, data_evento: '2025-04-01' },
+  { tipo: 'saida', descricao: 'Contrato (Abertura Empresa)', valor: 100.00, data_evento: '2025-04-01' },
+  { tipo: 'saida', descricao: 'Registro de Marca', valor: 200.00, data_evento: '2025-04-01' },
+  { tipo: 'saida', descricao: 'Elder - Sergipe Desenvolvedor', valor: 2250.00, data_evento: '2025-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 487.42, data_evento: '2025-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 487.42, data_evento: '2025-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 487.42, data_evento: '2025-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 487.42, data_evento: '2025-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Natalia', valor: 487.42, data_evento: '2025-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 487.42, data_evento: '2025-04-01' },
+
+  // Maio 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-05-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-05-01' },
+  { tipo: 'saida', descricao: 'Elder - Sergipe Desenvolvedor', valor: 2250.00, data_evento: '2025-05-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 416.58, data_evento: '2025-05-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 416.58, data_evento: '2025-05-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 416.58, data_evento: '2025-05-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 416.58, data_evento: '2025-05-01' },
+  { tipo: 'entrada', descricao: 'Receita Natalia', valor: 416.58, data_evento: '2025-05-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 416.58, data_evento: '2025-05-01' },
+
+  // Junho 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-06-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-06-01' },
+  { tipo: 'saida', descricao: 'Contrato Social Retirada (Nat, Pedro e Tamires)', valor: 250.00, data_evento: '2025-06-01' },
+  { tipo: 'saida', descricao: 'Advogado', valor: 200.00, data_evento: '2025-06-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 149.80, data_evento: '2025-06-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 149.80, data_evento: '2025-06-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 149.80, data_evento: '2025-06-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 149.80, data_evento: '2025-06-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 149.80, data_evento: '2025-06-01' },
+
+  // Julho 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-07-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-07-01' },
+  { tipo: 'saida', descricao: 'Banco de Dados', valor: 64.99, data_evento: '2025-07-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 80.80, data_evento: '2025-07-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 80.80, data_evento: '2025-07-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 80.80, data_evento: '2025-07-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 398.67, data_evento: '2025-07-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 80.80, data_evento: '2025-07-01' },
+
+  // Agosto 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-08-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-08-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2025-08-01' },
+  { tipo: 'saida', descricao: 'Troca CNPJ (CNAE)', valor: 250.00, data_evento: '2025-08-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 299.80, data_evento: '2025-08-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 299.80, data_evento: '2025-08-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 299.80, data_evento: '2025-08-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 388.78, data_evento: '2025-08-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 299.80, data_evento: '2025-08-01' },
+
+  // Setembro 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-09-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-09-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2025-09-01' },
+  { tipo: 'saida', descricao: 'Professor João Pedro', valor: 900.00, data_evento: '2025-09-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 389.80, data_evento: '2025-09-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 389.80, data_evento: '2025-09-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 389.80, data_evento: '2025-09-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 445.78, data_evento: '2025-09-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 389.80, data_evento: '2025-09-01' },
+
+  // Outubro 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-10-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-10-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2025-10-01' },
+  { tipo: 'saida', descricao: 'Professor João Pedro', valor: 900.00, data_evento: '2025-10-01' },
+  { tipo: 'saida', descricao: 'Crachás', valor: 110.00, data_evento: '2025-10-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 411.80, data_evento: '2025-10-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 411.80, data_evento: '2025-10-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 411.80, data_evento: '2025-10-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 501.79, data_evento: '2025-10-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 411.80, data_evento: '2025-10-01' },
+
+  // Novembro 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-11-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-11-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2025-11-01' },
+  { tipo: 'saida', descricao: 'Professor João Pedro', valor: 900.00, data_evento: '2025-11-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 407.80, data_evento: '2025-11-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 407.80, data_evento: '2025-11-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 407.80, data_evento: '2025-11-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 407.80, data_evento: '2025-11-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 407.80, data_evento: '2025-11-01' },
+
+  // Dezembro 2025
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2025-12-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2025-12-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2025-12-01' },
+  { tipo: 'saida', descricao: 'Professor João Pedro', valor: 900.00, data_evento: '2025-12-01' },
+  { tipo: 'saida', descricao: 'Celular Zents', valor: 30.00, data_evento: '2025-12-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 395.80, data_evento: '2025-12-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 395.80, data_evento: '2025-12-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 395.80, data_evento: '2025-12-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 395.80, data_evento: '2025-12-01' },
+  { tipo: 'entrada', descricao: 'Receita Natalia', valor: 1317.15, data_evento: '2025-12-01' },
+  { tipo: 'entrada', descricao: 'Receita Pedro', valor: 413.15, data_evento: '2025-12-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 395.80, data_evento: '2025-12-01' },
+  { tipo: 'entrada', descricao: 'Receita Tamires', valor: 413.15, data_evento: '2025-12-01' },
+
+  // Janeiro 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-01-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-01-01' },
+  { tipo: 'saida', descricao: 'Demege Brasil Facilitadora', valor: 64.99, data_evento: '2026-01-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2026-01-01' },
+  { tipo: 'saida', descricao: 'Professor João Pedro', valor: 900.00, data_evento: '2026-01-01' },
+  { tipo: 'saida', descricao: 'Custos do Evento STS', valor: 180.00, data_evento: '2026-01-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 438.80, data_evento: '2026-01-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 438.80, data_evento: '2026-01-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 438.80, data_evento: '2026-01-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 438.80, data_evento: '2026-01-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 438.80, data_evento: '2026-01-01' },
+
+  // Fevereiro 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-02-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-02-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2026-02-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 209.80, data_evento: '2026-02-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 209.80, data_evento: '2026-02-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 209.80, data_evento: '2026-02-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 299.79, data_evento: '2026-02-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 209.80, data_evento: '2026-02-01' },
+
+  // Março 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-03-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-03-01' },
+  { tipo: 'saida', descricao: 'Gráfica - Panfletos', valor: 155.00, data_evento: '2026-03-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2026-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 240.80, data_evento: '2026-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 240.80, data_evento: '2026-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 240.80, data_evento: '2026-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 240.80, data_evento: '2026-03-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 240.80, data_evento: '2026-03-01' },
+
+  // Abril 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-04-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-04-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2026-04-01' },
+  { tipo: 'saida', descricao: 'Crédito no chip da IA Zents Tim', valor: 20.00, data_evento: '2026-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Akila', valor: 209.80, data_evento: '2026-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Anderson', valor: 209.80, data_evento: '2026-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Fábio', valor: 209.00, data_evento: '2026-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Marcelo', valor: 206.80, data_evento: '2026-04-01' },
+  { tipo: 'entrada', descricao: 'Receita Rosy', valor: 209.80, data_evento: '2026-04-01' },
+
+  // Maio 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-05-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-05-01' },
+  { tipo: 'saida', descricao: 'Sergio - Software', valor: 750.00, data_evento: '2026-05-01' },
+
+  // Junho 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-06-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-06-01' },
+
+  // Julho 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-07-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-07-01' },
+
+  // Agosto 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-08-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-08-01' },
+
+  // Setembro 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-09-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-09-01' },
+
+  // Outubro 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-10-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-10-01' },
+
+  // Novembro 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-11-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-11-01' },
+
+  // Dezembro 2026
+  { tipo: 'saida', descricao: 'Contador', valor: 200.00, data_evento: '2026-12-01' },
+  { tipo: 'saida', descricao: 'Coworking', valor: 99.00, data_evento: '2026-12-01' }
+];
+
+let sql = `-- =========================================================================\n`;
+sql += `-- BANCO DE DADOS ORBIC SYSTEM - POPULAR MÓDULO FINANCEIRO (2025-2026)\n`;
+sql += `-- SÓCIO RESPONSÁVEL: Projeto Adorar (UUID: ${USUARIO_ID})\n`;
+sql += `-- =========================================================================\n\n`;
+
+sql += `INSERT INTO public.financeiro_zents (usuario_id, tipo, categoria, valor, descricao, data_evento)\nVALUES\n`;
+
+const valuesArr = [];
+
+for (const t of rawTransactions) {
+    if (t.tipo === 'saida') {
+        const catSaida = getCategoriaSaida(t.descricao);
+        // A Saída
+        valuesArr.push(`('${USUARIO_ID}', 'saida', '${catSaida}', ${t.valor.toFixed(2)}, '${t.descricao}', '${t.data_evento}')`);
+        // O Aporte correspondente
+        valuesArr.push(`('${USUARIO_ID}', 'entrada', 'Aporte de Capital / Investimento de Sócio', ${t.valor.toFixed(2)}, 'Aporte - ${t.descricao}', '${t.data_evento}')`);
+    } else {
+        // A Entrada explícita (tratada como Aporte)
+        valuesArr.push(`('${USUARIO_ID}', 'entrada', 'Aporte de Capital / Investimento de Sócio', ${t.valor.toFixed(2)}, '${t.descricao}', '${t.data_evento}')`);
+    }
+}
+
+sql += valuesArr.join(',\n') + '\nON CONFLICT DO NOTHING;\n';
+
+fs.writeFileSync('populate_db.sql', sql, 'utf8');
+console.log('✅ Arquivo populate_db.sql gerado com sucesso!');
